@@ -106,6 +106,22 @@ function validateOutput(value: unknown, input: ExplainInput): value is ExplainOu
   const times = explanation.match(/\b(?:[01]\d|2[0-4]):[0-5]\d\b/g) ?? [];
   const requestedTimes = new Set([input.start, input.end]);
   if (times.some((time) => !requestedTimes.has(time))) return false;
+  const reasonSignals: Record<ReasonCode, RegExp> = {
+    invalid_time: /\b(invalid|not valid)\b/i,
+    past_time: /\b(past|passed|earlier)\b/i,
+    too_long: /\b(exceed\w*|longer|duration|120[- ]minutes?)\b/i,
+    room_blocked: /\bblocked\b/i,
+    overlap: /\b(overlap\w*|another booking|conflict\w*)\b/i,
+    available: /\b(available|free)\b/i,
+  };
+  if (!reasonSignals[input.reasonCode].test(explanation)) return false;
+  if (
+    REASON_CODES.some(
+      (code) => code !== input.reasonCode && reasonSignals[code].test(explanation)
+    )
+  ) {
+    return false;
+  }
   return true;
 }
 

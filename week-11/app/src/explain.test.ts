@@ -116,4 +116,14 @@ describe("explainAvailability acceptance cases", () => {
       usedFallback: true,
     });
   });
+
+  it("V1 F2: rejects an explanation whose reason contradicts overlap", async () => {
+    const input = makeCase(630, 690).input;
+    const contradictoryAdapter: ExplainAdapter = async () => ({
+      explanation: "Room 101 is unavailable because the room is blocked.",
+    });
+
+    const result = await explainAvailability(input, contradictoryAdapter);
+    expect(result.usedFallback).toBe(true);
+  });
 });

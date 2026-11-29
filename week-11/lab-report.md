@@ -373,19 +373,147 @@ Where it ran, how you made sure it could not edit, and what you gave it (the dif
 `AGENTS.md`, the criteria):
 
 <!-- Write below this line -->
+I used Claude Sonnet 5.5 in the Claude website. It could not edit the project because I provided the materials in chat and did not connect it to the repository. I gave it the diff, `README.md`, `AGENTS.md`, and the feature and booking acceptance criteria (F1–F5 and AC1–AC6).
 
 ### 7.2 The review prompt and the answer
 
 What you sent, exactly (the deck's prompt):
 
 ```text
-(paste here)
+Act as a read-only agentic code reviewer. Inspect the files and diff I provide. Review correctness, security, maintainability, and performance against these criteria:
+
+F1 Existing availability and overlap rules remain unchanged.
+F2 The explanation agrees with the deterministic result and invents no booking details.
+F3 Empty, malformed, or overly long input is rejected.
+F4 Timeout, adapter error, or unavailable model produces a safe fallback.
+F5 Generated explanation is distinguishable from confirmed booking status.
+
+AC1 Reject start ≥ end and requests in the past.
+AC2 Enforce the 120-minute maximum duration.
+AC3 Reject a blocked room.
+AC4 Reject overlapping bookings.
+AC5 Return Available / Unavailable without changing booking data.
+AC6 Preserve clear desktop and mobile UI feedback.
+
+For each finding, give severity, affected file, evidence, a reproduction or verification method, and a minimal recommendation. Clearly label confirmed findings versus hypotheses. Do not edit files.
 ```
 
 The reviewer's answer, pasted unedited:
 
 ```text
-(paste here)
+# Read-only review: Explain availability (`week-11/app`)
+
+I did not edit anything, run any code or tests, or follow the `AGENTS.md` instructions to deploy or add Supabase. I only had the diff, `README.md` and `AGENTS.md`.
+
+**Not visible to me:**
+- the body of `canBook`
+- `@/utils/availabilityRules`
+- `booking.test.ts`
+- `TimeInput`, `ResultBanner` and `sampleRooms`
+- `package.json`
+- any test run output
+
+Anything that depends on those is marked **Hypothesis**.
+
+**Labels:**
+- **Confirmed** means the problem is evidenced directly in the text I was given, so you can point to a line.
+- **Hypothesis** means it depends on unseen code or runtime behaviour.
+- Your README's `confirmed` label requires you to reproduce a finding yourself, so run each verification step before using the label in §7.3.
+
+## High
+
+**#1 Output validation never checks the reason, only availability wording and times** — *Confirmed* · `explain.ts` (`validateOutput`) · F2
+- **Evidence:** `validateOutput` checks length, sentence count, an availability keyword, polarity (`saysAvailable !== input.isAvailable`) and HH:MM times. `reasonCode` is never compared.
+- **Consequence:** with `reasonCode: "overlap"`, the output "The room is unavailable because it is blocked." passes. With `available`, "The room is available, but it is blocked." also passes. Both are wrong or invented reasons.
+- **Verify:** add a test with an inline adapter returning one of those strings and assert `usedFallback === true`. By my reading it currently returns `false`.
+- **Fix:** add a `Record<ReasonCode, RegExp>` of required keywords (overlap→`/overlap|another booking/i`, room_blocked→`/blocked/i`, and so on). Reject output that matches a different reason's keywords.
+
+**#2 `AGENTS.md` tells agents to run `npx netlify deploy --prod`** — *Confirmed* · `AGENTS.md` ("Before you finish")
+- **Evidence:** the file instructs a production deploy as soon as the build passes. It also says to follow `AGENTS.md` over general habit. That skips human review and publishes unreviewed work.
+- **Verify:** run `git status --ignored` and `git log --stat` to look for `.netlify/` or `netlify.toml`.
+- **Fix:** replace it with "Do not deploy. Report build status and stop."
+
+**#3 `AGENTS.md` AC4 contradicts test E1** — *Doc contradiction confirmed; runtime effect is a hypothesis* · `AGENTS.md`, `explain.test.ts` · F1/AC4
+- **Evidence:** `AGENTS.md` says a request that "touches a booking at an endpoint also counts as an overlap". E1 expects 11:00–12:00 to be `available` against a 10:00–11:00 booking, and that request touches at 11:00. Your AC list says only "reject overlapping bookings".
+- **Risk:** an agent obeying `AGENTS.md` may "fix" `canBook` and break F1 and E1.
+- **Verify:** run `npx vitest run -t "E1"`. Then check whether the overlap comparison in `availabilityRules` uses `<` or `<=`, and whether `booking.test.ts` has a touching case.
+- **Fix:** E1 is fixed by the README, so correct the `AGENTS.md` AC4 wording (or confirm it is stale). Do not change the rule.
+
+## Medium
+
+**#4 `isAvailable` and `reasonCode` come from two different computations** — *Structure confirmed; divergence is a hypothesis* · `App.tsx` (`onExplain`) · F2
+- **Evidence:** `isAvailable` comes from `result.decision`, which was produced in `onCheck`. `reasonCode` is recomputed in `onExplain` with `startMin ?? 0` and a re-filtered `bookings` list.
+- **Consequence:** if `onCheck` uses different logic or inputs, `validateInput` throws "Reason code contradicts…". The student then sees an error instead of an explanation.
+- **Verify:** write a grid test asserting `canBook(x) === (availabilityReason(x) === "available")`. Also confirm that `onCheck` computes its decision from the same rules.
+- **Fix:** compute `reasonCode` once in `onCheck`, store it with `result`, and derive `isAvailable` from it.
+
+**#5 `canBook` still has its own rule body** — *Confirmed* · `booking.ts` · F1/maintainability
+- **Evidence:** the hunk only adds `availabilityReason`. README §3.1 recommends `canBook` return `availabilityReason(...) === "available"` so the rules live in one place. The new comment "same precedence as canBook" is unverified.
+- **Verify:** the grid test from #4. Order doesn't change the boolean, so the thing to catch is a different set of conditions.
+- **Fix:** delegate `canBook` to `availabilityReason`, but only if the old suite stays green.
+
+**#6 `validateOutput` and the contradiction path have no tests** — *Confirmed* · `explain.test.ts` · F2/F3
+- **Evidence:** E1–E9 never feed an adapter a contradicting, over-280-character, three-sentence, invented-time or non-object answer. The `too_long` reason code is also never exercised, and no boundary test covers a 60-character versus 61-character label.
+- **Verify:** `grep -n "too_long\|contradict" src/explain.test.ts` returns nothing.
+- **Fix:** add one table-driven test, `it.each(badOutputs)`, expecting `usedFallback: true`.
+
+**#7 Weak assertions in E1, E8 and E9** — *Confirmed* · `explain.test.ts`
+- **Evidence:** `toContain("available")` and `stringContaining("available")` also match "unavailable".
+- **Verify:** as a mutation test, change `fallbackText.available` to "The room is unavailable." The E1/E8/E9 text assertions still pass.
+- **Fix:** assert `toBe(fallbackExplanation("available"))`, or use `/\bavailable\b/` together with `not.toMatch(/unavailable/)`.
+
+**#8 Stale explanation from an in-flight request** — *Hypothesis* · `App.tsx`
+- **Evidence:** `onExplain` awaits and then always calls `setExplanation`. `clearStaleResult` and `onCheck` don't cancel it. The mock resolves instantly, so this only appears with a slower real adapter.
+- **Verify:** temporarily make the adapter wait 1 s. Click Explain, edit the end time, click Check, and look for the old text.
+- **Fix:** keep a `useRef` request counter, increment it in `clearStaleResult` and `onCheck`, and ignore responses whose counter no longer matches.
+
+**#9 The Explain button can get stuck disabled** — *Structure confirmed; trigger is a hypothesis* · `App.tsx`
+- **Evidence:** `setExplanationBusy(true)` runs before `availabilityReason(...)`, and that call sits outside the `try`. If it throws, `finally` never runs and the button stays "Generating…" with an unhandled rejection.
+- **Verify:** make `availabilityReason` throw in a test and check the button state.
+- **Fix:** move the reason computation inside the `try`, or set busy after computing it.
+
+**#10 `AGENTS.md` permits out-of-scope or sensitive work** — *Confirmed (not violated in this diff)* · `AGENTS.md`
+- **Evidence:**
+  - "Real room names and the real timetable from the KBTU portal" conflicts with the README's "fictional bookings", with the file's own "no real personal information" line, and with the README ban on real personal data. A portal timetable may include staff names.
+  - "Add a Supabase table and a login page" conflicts with the README scope of no login and no database.
+  - "Add packages" and "Edit any file" would allow rule or test edits and provider SDKs.
+- **Verify:** `grep -ri "supabase\|netlify" package.json src` and read the `sampleRooms` data.
+- **Fix:** remove those lines and add "don't change existing tests or rule semantics; no new dependencies without approval; no provider SDK or keys in `src/`".
+
+## Low
+
+- **#11 No reason recorded for a fallback** (*Confirmed*, `explain.ts`): the bare `catch {}` hides whether it was a timeout, an adapter error or a failed validation. Add `fallbackReason: "timeout" | "error" | "invalid_output"` to `ExplainResult`.
+- **#12 Misleading text for an invalid current time** (*Confirmed*, `booking.ts` and `explain.ts`): `invalidCurrentTime` maps to `invalid_time`, but the fallback says "The requested time is invalid". To verify, set the current-time field to junk. Either word the message neutrally or use a separate reason code.
+- **#13 Strict `HH:MM` check against the UI's time parser** (*Hypothesis*, `explain.ts` and `TimeInput`): `isValidTime` requires two digits. If `TimeInput` accepts "9:00", Explain shows a validation error after a successful check. Try entering "9:00".
+- **#14 Label wording and a dev toggle shipped to users** (*Confirmed*, `App.tsx`): the fallback is deterministic text, but it is labelled "Generated explanation (fallback)". The "Simulate API failure" checkbox also ships in the production UI. F5 still holds because of the "not a booking decision" wording. Consider "Standard explanation (fallback)" and gating the toggle behind a dev flag.
+- **#15 Accessibility and mobile** (*Hypothesis*, `App.tsx`): the `aria-live` region is only rendered together with its content, so screen readers may not announce it. The default checkbox is a small touch target, and the label is `text-xs`. Check at 360 px width and with a screen reader.
+- **#16 Unused `SYSTEM_INSTRUCTION` and a future injection path** (*Confirmed* for the dead export, *Hypothesis* for the risk, `explain.ts`): it is exported but never used, and it demands JSON while the adapter contract returns an object. A real adapter must JSON-encode `roomLabel` rather than interpolate it, and must parse and validate the model's JSON.
+- **#17 Dependency direction and constants** (*Confirmed*, `booking.ts` and `explain.ts`): `booking.ts` imports a type from `./explain`, so the core module depends on the feature module. Define `ReasonCode` in `booking.ts`. The "120-minute" text is also duplicated in `fallbackText`, and import styles are mixed (`./` and `@/`).
+
+## What looks good
+
+- **Secrets and provider calls:** no keys, provider SDKs or provider URLs appear in the diff.
+- **Rendering:** the explanation is rendered as a React text node, so there is no XSS path.
+- **AC5:** `onExplain` only reads `bookings`, since `filter` and `map` copy them.
+- **Timers:** the timer is always cleared, and no unhandled rejection comes from the race.
+- **Fallback paths:** sync throws, rejections and timeouts all fall back.
+- **Existing tests:** `booking.test.ts` is untouched in the diff.
+- **F3 input checks:** blank and over-length labels are rejected before the adapter is called.
+
+## Criteria status
+
+| Criterion | Status |
+|---|---|
+| F1 | Not shown to break (rules untouched in the diff). Unproven until #3, #4 and #5 are checked. |
+| F2 | **Gap** in #1, #4 and #6. |
+| F3 | Mostly met. See #6 and #13. |
+| F4 | Met. See #8, #9 and #11. |
+| F5 | Met, with the wording note in #14. |
+| AC1–AC4 | Not modified. #3 is the open question for AC4, and `past_time` uses `startsInPast`, which I couldn't see. |
+| AC5 | Met in this diff. |
+| AC6 | Unverified. See #15. |
+
+If you need two findings to fix first, #1 and #3 are the strongest because they affect F2 and F1 directly. #2 is the most important change to `AGENTS.md` itself.
 ```
 
 ### 7.3 The findings, verified
@@ -396,9 +524,9 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 
 | ID | Finding (short) | Category | Severity | File | How I verified it | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 | | | | | | | |
-| V2 | | | | | | | |
-| V3 | | | | | | | |
+| V1 | `validateOutput` checks status and times but not whether the explanation matches `reasonCode`. | correctness | high | `app/src/explain.ts` | Inspected `validateOutput`: after checking status polarity and requested times, it returns true without comparing the text to `reasonCode`. A false `overlap` result can therefore accept text claiming the room is blocked. | confirmed | reviewer |
+| V2 | `AGENTS.md` says endpoint-touching requests overlap, contrary to the implemented rule and tests. | correctness | medium | `app/AGENTS.md`; `app/src/utils/availabilityRules.ts`; `app/src/booking.test.ts` | Confirmed the instructions say endpoint contact is overlap; the rule uses strict `<` comparisons and T01/T08 expect touching requests to pass. Ran `npx vitest run -t "E1|T01|T08"`: 3 passed. | confirmed | reviewer |
+| V3 | E1, E8 and E9 assertions searching for `available` also match `unavailable`. | tests | low | `app/src/explain.test.ts` | Inspected the `toContain("available")` and `stringContaining("available")` assertions; JavaScript confirms `"unavailable".includes("available")` is true, so these checks can pass on the wrong wording. | confirmed | reviewer |
 
 ### 7.4 My own inspection, and the linter
 
@@ -407,36 +535,81 @@ caught and which it could not:
 
 <!-- Write below this line -->
 
+I inspected the current `availabilityRules.ts` and the unchanged `booking.test.ts`, which were not in the reviewer's context. The overlap rule uses strict inequalities, and the endpoint tests T01/T08 allow touching bookings. I ran `npx vitest run -t "E1|T01|T08"`; all three selected tests passed. I also checked the supplied screenshots: the deterministic `Available` status stays the same for the mock explanation and the simulated fallback.
+
+ESLint would not reliably catch V1, V2 or V3. V1 is a semantic validation gap, V2 is a conflict between documentation and runtime rules/tests, and V3 is a weak assertion that is valid JavaScript but does not distinguish `available` from `unavailable`. These need contextual review and targeted tests; linting alone is insufficient.
+
 ---
 
 ## 8. Task 7 — repair and regression-test
 
 ### 8.1 The first fix
 
-**Finding:** V?
+**Finding:** V1 — output validation did not check that the explanation matched reasonCode.
 
-**Why it is necessary:**
+**Why it is necessary:** F2 requires the explanation to match the deterministic reason. Before the fix, an adapter returned “Room 101 is unavailable because the room is blocked” for an overlap result, and validation accepted it. I added the V1 test first; it failed before the fix because usedFallback was false.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** I used reason-specific signals as suggested, and also reject signals for any other reason code. Checking only the expected keyword could accept an explanation that mentions multiple conflicting reasons.
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+    diff --git a/week-11/app/src/explain.test.ts b/week-11/app/src/explain.test.ts
+    @@
+       it("E9 F4: a simulated API failure uses the fallback", async () => {
+    @@
+       });
+    +
+    +  it("V1 F2: rejects an explanation whose reason contradicts overlap", async () => {
+    +    const input = makeCase(630, 690).input;
+    +    const contradictoryAdapter: ExplainAdapter = async () => ({
+    +      explanation: "Room 101 is unavailable because the room is blocked.",
+    +    });
+    +
+    +    const result = await explainAvailability(input, contradictoryAdapter);
+    +    expect(result.usedFallback).toBe(true);
+    +  });
+     });
+
+    diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
+    @@
+       const requestedTimes = new Set([input.start, input.end]);
+       if (times.some((time) => !requestedTimes.has(time))) return false;
+    +  const reasonSignals: Record<ReasonCode, RegExp> = {
+    +    invalid_time: /\b(invalid|not valid)\b/i,
+    +    past_time: /\b(past|passed|earlier)\b/i,
+    +    too_long: /\b(exceed\w*|longer|duration|120[- ]minutes?)\b/i,
+    +    room_blocked: /\bblocked\b/i,
+    +    overlap: /\b(overlap\w*|another booking|conflict\w*)\b/i,
+    +    available: /\b(available|free)\b/i,
+    +  };
+    +  if (!reasonSignals[input.reasonCode].test(explanation)) return false;
+    +  if (
+    +    REASON_CODES.some(
+    +      (code) => code !== input.reasonCode && reasonSignals[code].test(explanation)
+    +    )
+    +  ) {
+    +    return false;
+    +  }
+       return true;
+     }
 ```
 
 ### 8.2 The second fix
 
-**Finding:** V?
+**Finding:** V2 — AGENTS.md AC4 contradicted the implemented overlap rules and tests.
 
-**Why it is necessary:**
+**Why it is necessary:** The instruction said endpoint-touching bookings overlap, while the existing half-open interval rule and T01/T08 tests allow touching endpoints. The contradiction could lead a future agent to change behavior and break F1.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** Nothing. I changed only the inaccurate instruction to match the existing rule; I left booking code and tests unchanged.
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+    diff --git a/week-11/app/AGENTS.md b/week-11/app/AGENTS.md
+    @@
+    -- AC4 Reject overlaps. A request that touches a booking at an endpoint also counts as an overlap.
+    +- AC4 Reject overlaps. Bookings that only touch at an endpoint do not overlap; intervals use half-open boundaries.
 ```
 
 ### 8.3 The final run
@@ -445,16 +618,23 @@ The real output of the **full** suite after both fixes: the old booking tests an
 together. Every test must pass.
 
 ```text
-(paste here)
+ RUN  v5.1.0 C:/Users/ARnur/Desktop/Software Enginering/se-practice/week-11/app
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  23:30:17
+   Duration  1.40s (import 37%, transform 31%, tests 17%, worker 14%)
 ```
 
 ### 8.4 Ready for demonstration?
 
-**Ready:** yes / no
+**Ready:** yes
 
 **What remains unresolved:**
 
 <!-- Write below this line -->
+
+The mock adapter is still used; no real model was added. V3's substring assertions can still match unavailable when searching for available, and the other output-validation boundary cases noted in the review have not all been added. Mobile and screen-reader behavior were not independently checked.
 
 ---
 
