@@ -12,6 +12,8 @@ import RoomSelector from "@/components/RoomSelector";
 import TimeInput from "@/components/TimeInput";
 import ResultBanner from "@/components/ResultBanner";
 import Timeline from "@/components/Timeline";
+import { availabilityReason } from "./booking";
+import { explainAvailability, mockAdapter } from "./explain";
 
 function App() {
   const [rooms] = useState(sampleRooms);
@@ -24,10 +26,19 @@ function App() {
   const [startLabel, setStartLabel] = useState("14:00");
   const [endLabel, setEndLabel] = useState("15:00");
   const [result, setResult] = useState<CheckResult | null>(null);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [explanationIsFallback, setExplanationIsFallback] = useState(false);
+  const [explanationError, setExplanationError] = useState<string | null>(null);
+  const [explanationBusy, setExplanationBusy] = useState(false);
+  const [simulateApiFailure, setSimulateApiFailure] = useState(false);
 
   // Any form edit invalidates a previously shown verdict so the UI never shows
   // a stale Available/Unavailable decision next to freshly edited inputs.
-  const clearStaleResult = () => setResult(null);
+  const clearStaleResult = () => {
+    setResult(null);
+    setExplanation(null);
+    setExplanationError(null);
+  };
 
   const updateRoom = (id: string) => {
     setRoomId(id);
@@ -60,6 +71,8 @@ function App() {
   const currentInvalid = currentMin < 0;
 
   const onCheck = () => {
+    setExplanation(null);
+    setExplanationError(null);
     if (startMin === null || endMin === null || currentMin < 0) {
       setResult({
         decision: "unavailable",
@@ -78,6 +91,48 @@ function App() {
       existingBookings: bookings,
     });
     setResult(details);
+  };
+
+  const onExplain = async () => {
+    if (!result) return;
+    setExplanation(null);
+    setExplanationError(null);
+    setExplanationBusy(true);
+    const deterministicReason = availabilityReason({
+      start: startMin ?? 0,
+      end: endMin ?? 0,
+      now: currentMin,
+      blocked: room.blocked,
+      bookings: bookings
+        .filter((booking) => booking.room_id === room.id)
+        .map(({ start, end }) => ({ start, end })),
+    });
+    const adapter = simulateApiFailure
+      ? async () => {
+          throw new Error("Simulated adapter failure.");
+        }
+      : mockAdapter;
+    try {
+      const response = await explainAvailability(
+        {
+          roomLabel: room.name,
+          start: startLabel,
+          end: endLabel,
+          isAvailable: result.decision === "available",
+          reasonCode: deterministicReason,
+        },
+        adapter,
+        1500
+      );
+      setExplanation(response.explanation);
+      setExplanationIsFallback(response.usedFallback);
+    } catch (error) {
+      setExplanationError(
+        error instanceof Error ? error.message : "Please check the room and time values."
+      );
+    } finally {
+      setExplanationBusy(false);
+    }
   };
 
   const proposed =
@@ -173,6 +228,37 @@ function App() {
             </button>
 
             <ResultBanner result={result} pending={!result} />
+            {result && (
+              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4">
+                <button
+                  type="button"
+                  onClick={onExplain}
+                  disabled={explanationBusy}
+                  className="self-start rounded-lg border border-sky-300 px-3 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-50 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {explanationBusy ? "Generating explanation…" : "Explain availability"}
+                </button>
+                <label className="flex items-center gap-2 text-sm text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={simulateApiFailure}
+                    onChange={(event) => setSimulateApiFailure(event.target.checked)}
+                  />
+                  Simulate API failure
+                </label>
+                {explanationError && (
+                  <p className="text-sm text-rose-700" role="alert">{explanationError}</p>
+                )}
+                {explanation && (
+                  <div className="rounded-lg bg-sky-50 p-3" aria-live="polite">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-sky-800">
+                      Generated explanation ({explanationIsFallback ? "fallback" : "mock"}), not a booking decision
+                    </p>
+                    <p className="mt-1 text-sm text-slate-800">{explanation}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
 

@@ -18,7 +18,7 @@ Never commit secrets or real personal information.
 - AC1 Reject start ≥ end and requests in the past.
 - AC2 Enforce the maximum allowed duration (120 minutes).
 - AC3 Reject a blocked room.
-- AC4 Reject overlaps. A request that touches a booking at an endpoint also counts as an overlap.
+- AC4 Reject overlaps. Bookings that only touch at an endpoint do not overlap; intervals use half-open boundaries.
 - AC5 Return Available / Unavailable without changing booking data.
 - AC6 Preserve clear UI feedback on desktop and mobile.
 

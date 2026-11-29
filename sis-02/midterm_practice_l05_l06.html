@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f5fa">
+<title>Midterm Practice — Lessons 05–06</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5fa;--paper:#fff;--ink:#182230;--muted:#66758a;--line:#d7dfeb;--blue:#235ea8;--blue-soft:#e9f1fc;--green:#167448;--green-soft:#e6f5ed;--red:#a83232;--red-soft:#fff0ef;--shadow:0 12px 32px #1b35530b;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;padding:28px 16px 54px}button{font:inherit}.wrap{max-width:850px;margin:auto;display:flex;flex-direction:column;gap:18px}header{display:flex;flex-direction:column;gap:7px}.eyebrow{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}h1{font-size:clamp(27px,5vw,38px);line-height:1.12;margin:0;letter-spacing:-.03em}.sub{color:var(--muted);margin:0;max-width:72ch}.notice{border-left:3px solid #d39b32;background:#fff9e9;color:#654d1d;border-radius:0 9px 9px 0;padding:10px 13px;font-size:14px}.toolbar,.row,.actions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.toolbar{padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.toggle{font-size:14px;color:var(--muted);display:flex;gap:7px;align-items:center;cursor:pointer}.toggle input{accent-color:var(--blue)}.btn{border:1px solid var(--blue);background:var(--blue);color:white;font-weight:700;border-radius:9px;padding:9px 15px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.secondary{background:transparent;color:var(--blue)}.btn:disabled{opacity:.45;cursor:not-allowed}.progressbox{display:grid;gap:7px}.progress{height:7px;border-radius:5px;background:var(--line);overflow:hidden}.progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}.count{font:13px ui-monospace,Consolas,monospace;color:var(--muted);margin:0}.map{display:flex;gap:6px;flex-wrap:wrap}.map button{min-width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer;font:13px ui-monospace,Consolas,monospace}.map button.current{outline:2px solid var(--blue);outline-offset:1px}.map button.answered{background:var(--blue-soft);border-color:#9bbce7;color:var(--blue)}.map button.correct{background:var(--green-soft);border-color:#8bc9a8;color:var(--green)}.map button.incorrect{background:var(--red-soft);border-color:#e2aaaa;color:var(--red)}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,28px);display:flex;flex-direction:column;gap:17px;box-shadow:var(--shadow)}.meta{display:flex;gap:12px;justify-content:space-between;color:var(--muted);font:13px ui-monospace,Consolas,monospace}.tag{color:var(--blue);font-weight:700}.q{font-size:clamp(18px,3vw,21px);line-height:1.4;font-weight:700;margin:0}.hint{font-size:14px;color:var(--muted);margin:-9px 0 0}.options{display:flex;flex-direction:column;gap:9px}.option{display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;background:#fbfcfe;padding:12px 14px;cursor:pointer;transition:.12s}.option:hover{border-color:#9bbce7}.option.selected{background:var(--blue-soft);border-color:var(--blue)}.option.right{background:var(--green-soft);border-color:var(--green)}.option.wrong{background:var(--red-soft);border-color:var(--red)}.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}.option span{flex:1}.warn{min-height:1.2em;margin:-6px 0 0;color:var(--red);text-align:right;font-size:14px}.feedback{border-left:3px solid var(--blue);background:var(--blue-soft);padding:12px 14px;border-radius:0 9px 9px 0}.feedback strong{display:block;margin-bottom:3px}.feedback.good{border-color:var(--green);background:var(--green-soft)}.feedback.bad{border-color:var(--red);background:var(--red-soft)}.source{color:var(--muted);font:12px ui-monospace,Consolas,monospace;margin:0}.actions{justify-content:flex-end}.result{gap:18px}.score{font-size:clamp(48px,11vw,68px);line-height:1;font-weight:850;letter-spacing:-.04em;margin:0}.verdict{margin:0;color:var(--muted)}.breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.stat{border:1px solid var(--line);background:#fbfcfe;border-radius:11px;padding:12px 14px}.stat b{display:block;font:700 19px ui-monospace,Consolas,monospace}.stat small{color:var(--muted)}.review{display:flex;flex-direction:column;gap:12px}.review-item{border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:10px}.review-item.bad{border-color:#e6b0ad}.review-item.good{border-color:#a9d7ba}.review-head{display:flex;gap:10px;align-items:center;color:var(--muted);font:13px ui-monospace,Consolas,monospace}.review-head strong{color:var(--ink)}.review-head .state{margin-left:auto}.review-item .q{font-size:17px}.review-answer{font-size:14px;color:var(--muted);margin:0}.filterbar{display:flex;gap:8px;flex-wrap:wrap}.filterbar button{border:1px solid var(--line);border-radius:99px;background:var(--paper);padding:6px 11px;color:var(--ink);cursor:pointer}.filterbar button.active{background:var(--blue);border-color:var(--blue);color:white}footer{text-align:center;color:var(--muted);font-size:13px;padding:4px 10px} [hidden]{display:none!important}@media(max-width:520px){body{padding:18px 11px 38px}.toolbar{align-items:flex-start}.controls{width:100%;gap:8px 12px}.meta{font-size:12px}.actions{justify-content:stretch}.actions .btn{flex:1}.map{gap:5px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span class="eyebrow">AI-Driven Software Engineering · Lessons 05 &amp; 06</span>
+    <h1>Midterm Practice</h1>
+    <p class="sub">50 questions on the key definitions, distinctions, metrics and models from both lectures. Explanations are provided in English.</p>
+    <div class="notice"><b>Note:</b> This is a high-yield review of lecture topics, not a guarantee of the exact midterm questions. Nothing is uploaded: this file works offline.</div>
+  </header>
+  <div class="toolbar">
+    <div class="controls">
+      <label class="toggle"><input type="checkbox" id="shuffleQ"> Shuffle questions</label>
+      <label class="toggle"><input type="checkbox" id="shuffleO"> Shuffle options</label>
+      <label class="toggle"><input type="checkbox" id="instant"> Check each answer immediately</label>
+    </div>
+    <button class="btn secondary" id="restart" type="button">Restart</button>
+  </div>
+  <section id="quizbox" class="progressbox">
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <p class="count" id="count"></p>
+    <nav class="map" id="map" aria-label="Question navigation"></nav>
+    <section class="card" id="card" aria-live="polite"></section>
+  </section>
+  <section id="result" class="card result" hidden></section>
+  <footer>Based on Lesson 05 (Dependable Systems) and Lesson 06 (Reuse, Components, Distributed and Service-Oriented Systems, Real-Time).</footer>
+</main>
+<script>
+"use strict";
+const Q = [
+{l:5,s:5,t:"single",q:"What does the dependability of a system primarily reflect?",o:["How many features it provides","Users' confidence that it operates as expected and does not fail in normal use","How quickly developers can release changes","Whether its source code is open"],a:[1]},
+{l:5,s:8,t:"multi",q:"Which five properties are named as the principal properties of dependability?",o:["Availability","Reliability","Safety","Security","Resilience","Maintainability","Portability"],a:[0,1,2,3,4]},
+{l:5,s:8,t:"multi",q:"Which two principal dependability properties are defined as probabilities in the lecture?",o:["Availability","Reliability","Safety","Security","Resilience"],a:[0,1]},
+{l:5,s:19,t:"single",q:"Which sequence describes the path from a human mistake to visible system behaviour that users do not expect?",o:["System error → human error → failure → fault","Human error → system fault → system error → system failure","Fault → failure → human error → system error","Human error → system failure → system fault → system error"],a:[1]},
+{l:5,s:20,t:"single",q:"Why does the presence of a software fault not necessarily mean that users will observe a failure?",o:["A fault may never execute, or the resulting error may be detected and recovered","A fault is the same thing as a failure","Faults affect only hardware","A failure occurs before a fault"],a:[0]},
+{l:5,s:21,t:"single",q:"Which fault-management approach is designed to stop a fault becoming an error, or an error becoming a failure at run time?",o:["Fault avoidance","Fault detection and removal","Fault tolerance","Requirements management"],a:[2]},
+{l:5,s:14,t:"multi",q:"Which items are explicitly part of the dependable process described in the lecture?",o:["Requirements reviews","System modeling","Static analysis","Test planning and management","Evidence that the process was followed","Minimal documentation as a goal","Unrecorded ad-hoc approvals"],a:[0,1,2,3,4]},
+{l:5,s:16,t:"single",q:"What is a formal method in software engineering?",o:["A checklist written only in natural language","Development based on mathematical representation and analysis of software","A way to avoid all testing","A method used only to document user interfaces"],a:[1]},
+{l:5,s:12,t:"single",q:"What is the difference between redundancy and diversity?",o:["Redundancy uses multiple ways to perform a job; diversity uses components of different kinds","Redundancy uses different kinds; diversity means spare copies of the same design","They mean the same thing","Diversity removes the need for testing"],a:[0]},
+{l:5,s:25,t:"single",q:"Which statement best distinguishes reliability from availability?",o:["Reliability is probability of failure-free operation over specified time, environment and purpose; availability is probability of being operational at a point in time","Reliability counts repair time; availability never does","Reliability and availability are synonyms","Availability measures failures per request"],a:[0]},
+{l:5,s:28,t:"single",q:"POFOD = 0.001 means approximately what?",o:["One failure per 1,000 service demands","One failure per 1,000 hours","99.9% uptime","One repair every 1,000 days"],a:[0]},
+{l:5,s:28,t:"single",q:"A system has a ROCOF of 2 failures per 1,000 hours. What is its MTTF, using the lecture's example?",o:["2 hours","200 hours","500 hours","2,000 hours"],a:[2]},
+{l:5,s:28,t:"single",q:"What does the AVAIL metric account for?",o:["Only time between failures","The fraction of time the system can be used, including repair and restart time","Failures per service demand only","The number of faults found in code review"],a:[1]},
+{l:5,s:30,t:"single",q:"What is the main distinction between defect testing and statistical reliability testing?",o:["Defect testing searches for inputs that break the program; reliability testing uses an operational profile to estimate how often it fails in use","Defect testing measures uptime; reliability testing checks source formatting","They use the same inputs and answer the same question","Reliability testing deliberately tests only invalid inputs"],a:[0]},
+{l:5,s:34,t:"single",q:"A system conforms perfectly to its specification, but the specification itself permits a dangerous action. What does this demonstrate?",o:["The system is reliable, therefore necessarily safe","Reliability and safety are related but distinct; a reliable system can still be unsafe","Safety is measured only by uptime","The specification cannot affect safety"],a:[1]},
+{l:5,s:37,t:"single",q:"Which security dimension is affected when information is corrupted and becomes unreliable?",o:["Confidentiality","Integrity","Availability","Resilience"],a:[1]},
+{l:5,s:38,t:"single",q:"Which security level concerns designing the software itself to resist attack?",o:["Infrastructure security","Application security","Operational security","Physical availability"],a:[1]},
+{l:5,s:43,t:"single",q:"Recording who blocked a room and when is an example of which security requirement class in the lecture?",o:["Risk avoidance","Risk detection","Risk mitigation","Fault tolerance"],a:[1]},
+{l:5,s:44,t:"multi",q:"Which methods does the lecture list for validating security?",o:["Experience-based testing","Penetration testing","Tool-based analysis","Formal verification","Checking only the happy path","Assuming no attacker knows the system"],a:[0,1,2,3]},
+{l:5,s:47,t:"single",q:"In the four Rs of resilience, what follows recognition?",o:["Recovery","Reinstatement","Resistance","Reliability"],a:[2]},
+{l:5,s:49,t:"single",q:"What does the Swiss cheese model say about a system failure?",o:["One perfect defence prevents every failure","Failures occur when vulnerabilities in multiple defensive layers line up","Each layer removes every vulnerability in the next","Only human error can pass through the layers"],a:[1]},
+{l:5,s:35,t:"single",q:"What are the three parts of a safety case?",o:["Claim, evidence and an argument explaining why the evidence supports the claim","Code, compiler and user interface","Fault, error and failure","Requirements, budget and schedule"],a:[0]},
+{l:5,s:47,t:"single",q:"Which statement best distinguishes reliability engineering from resilience engineering?",o:["Reliability aims to prevent failure; resilience considers how to maintain or restore critical services when disruption occurs","Reliability is only about security; resilience is only about hardware","They are identical metrics","Resilience assumes failures can always be avoided"],a:[0]},
+{l:6,s:5,t:"single",q:"What is the difference between horizontal and vertical software reuse?",o:["Horizontal reuse is generic across domains; vertical reuse is specific to a domain","Horizontal reuse is whole-system reuse; vertical reuse is function reuse","Horizontal reuse is free; vertical reuse is paid","They are synonyms"],a:[0]},
+{l:6,s:7,t:"single",q:"Which reuse scale is the smallest in the lecture's four-scale landscape?",o:["System reuse","Application reuse","Component reuse","Object and function reuse"],a:[3]},
+{l:6,s:6,t:"single",q:"When is the quality promise of reuse most justified?",o:["Whenever code is generated quickly","When the reused part has been tested in conditions similar to the new system's use","When the original source is unavailable","When a component has many features"],a:[1]},
+{l:6,s:13,t:"single",q:"What does a software application framework typically provide?",o:["A reusable skeleton that calls application-specific code (inversion of control)","A complete system that cannot be configured","Only a database schema","A service with no interface"],a:[0]},
+{l:6,s:13,t:"single",q:"A team configures one booking product separately for a library, gym and labs, sharing a core architecture. What reuse approach is this?",o:["Software product line","Object reuse","Fault tolerance","Service discovery"],a:[0]},
+{l:6,s:14,t:"single",q:"What is a common trade-off when adopting a complete commercial application system (COTS/ERP)?",o:["The team adapts its process to the system more often than the system is adapted to the team's process","The team must rewrite the whole system before use","It eliminates all maintenance work","It guarantees all requirements will be met unchanged"],a:[0]},
+{l:6,s:17,t:"single",q:"Why did component-based software engineering emerge as an alternative to reusing only classes?",o:["Single classes were often too detailed and specific for effective reuse","Classes cannot have operations","Components expose all implementation details","Object-oriented software cannot be tested"],a:[0]},
+{l:6,s:18,t:"single",q:"In a component specification, what do the provides and requires interfaces describe?",o:["Provides = services offered; requires = services needed from other components","Provides = source code; requires = test results","Provides = security level; requires = cost","They are two names for the same interface"],a:[0]},
+{l:6,s:19,t:"multi",q:"Which are listed as CBSE essentials?",o:["Well-defined interfaces","Component standards","Middleware for interoperability","A reuse-oriented development process","One shared implementation language for every component","No integration work"],a:[0,1,2,3]},
+{l:6,s:22,t:"single",q:"A component uses the same operation as another, but one sends minutes after midnight and the other expects “HH:MM”. What incompatibility is this?",o:["Parameter incompatibility","Operation incompatibility","Operation incompleteness","Partial failure"],a:[0]},
+{l:6,s:22,t:"single",q:"What is the focused role of an adaptor between two almost-compatible components?",o:["Reconcile their interfaces, such as converting parameter formats or mapping operations","Replace all component standards","Guarantee the components contain no defects","Turn a component into a database"],a:[0]},
+{l:6,s:23,t:"single",q:"According to the lecture, what is distinctive about an executable service compared with a component?",o:["It has a provides interface but no requires interface","It has a requires interface but no provides interface","It can only run on one vendor's platform","It has no interface"],a:[0]},
+{l:6,s:25,t:"single",q:"Which definition best matches a distributed system?",o:["A collection of independent computers that appears to users as one coherent system","One computer with many programs","A collection of services owned by one organisation","A system that has no network"],a:[0]},
+{l:6,s:26,t:"multi",q:"Which five characteristics are identified for distributed systems?",o:["Resource sharing","Openness","Concurrency","Scalability","Fault tolerance","Single ownership","No communication"],a:[0,1,2,3,4]},
+{l:6,s:27,t:"single",q:"In a distributed system, what design challenge is directly associated with concurrency?",o:["Several requests may act on the same data at the same moment","Every component must use XML","The system has no shared resources","Users cannot access different vendors' software"],a:[0]},
+{l:6,s:27,t:"single",q:"What is a partial failure in a distributed system?",o:["A component may be down, slow or wrong while other components cannot tell which condition applies","The entire system always stops at once","A request contains an optional parameter","A database contains a partial record"],a:[0]},
+{l:6,s:28,t:"single",q:"Which architecture has equal nodes connected to peers, with no single point of truth?",o:["Centralised","Distributed client-server / multi-tier","Decentralised peer-to-peer","Single-process"],a:[2]},
+{l:6,s:33,t:"single",q:"Which sequence shows increasing distance between implementation and reuse?",o:["Objects reuse classes; components reuse through interfaces; services reuse through standard protocols across organisations","Services reuse classes; components reuse source; objects reuse HTTP","Objects, components and services all require source-code inheritance","There is no difference"],a:[0]},
+{l:6,s:34,t:"single",q:"What does late binding allow in a service-oriented system?",o:["The service provider can be chosen at deployment time or at run time","All service choices must be fixed during coding","A service can run without any interface","Requests do not need a protocol"],a:[0]},
+{l:6,s:39,t:"single",q:"What are the three stages of service interface design in the lecture?",o:["Logical interface design → SOAP message design → REST interface design","Database design → coding → deployment","Authentication → encryption → logging","Requirements → testing → maintenance"],a:[0]},
+{l:6,s:40,t:"single",q:"Which statement about the SOAP message described in the lecture is correct?",o:["It uses an Envelope and Body, with XML messages sent using POST","It is a lightweight architectural style that uses only JSON","GET is its only operation","It has no operation name"],a:[0]},
+{l:6,s:41,t:"single",q:"Which statement about REST verbs is correct according to the lecture?",o:["GET is safe and idempotent; POST is neither safe nor idempotent","POST is safe and idempotent","PUT is safe but not idempotent","DELETE is safe and not idempotent"],a:[0]},
+{l:6,s:42,t:"single",q:"Which description best distinguishes SOAP from REST?",o:["SOAP is a protocol with strict rules; REST is an architectural style with guidelines","SOAP is an architectural style; REST is an XML-only protocol","Both require XML and cannot be cached","REST always uses POST"],a:[0]},
+{l:6,s:45,t:"single",q:"What makes a software system a real-time system?",o:["Correct functioning depends both on the result and on when it is produced","It always runs faster than other systems","It uses a real-time clock","It processes only sensor data"],a:[0]},
+{l:6,s:45,t:"single",q:"What is the difference between hard and soft real-time systems?",o:["In hard real-time, a late result is a failure; in soft real-time, lateness degrades service","In soft real-time, any late result is fatal","Hard real-time means high average speed","There is no difference"],a:[0]},
+{l:6,s:46,t:"single",q:"A sensor is read every 10 milliseconds. What type of stimulus is this?",o:["Periodic","Aperiodic","Idempotent","Late-bound"],a:[0]},
+{l:6,s:47,t:"multi",q:"Which capabilities are listed for a real-time operating system (RTOS)?",o:["Priority-based task scheduler","Timers and clocks","Device I/O and interrupt handling","Inter-task communication and synchronisation","Predictable memory allocation","Guaranteeing the best average speed only"],a:[0,1,2,3,4]}
+];
+const EX_EN = [
+"Dependability reflects users' trust that a system will behave as expected and avoid failure in normal use.",
+"The five principal properties are availability, reliability, safety, security and resilience. Maintainability is mentioned separately.",
+"Availability and reliability are defined as probabilities. Safety, security and resilience are judgments that must be supported by evidence and reasoning.",
+"The sequence is human error, system fault, system error, then system failure. The failure is the part users directly observe.",
+"Faulty code may never execute. Even if an error occurs, detection and recovery may prevent it from becoming a failure.",
+"Fault tolerance is runtime design that prevents a fault from becoming an error, or an error from becoming a failure.",
+"The lecture lists requirements reviews, requirements management, formal specification, system modeling, inspections, static analysis, test planning and management, and evidence that the process was followed.",
+"Formal methods use mathematical representations and analysis. Examples include formal specification, proof, refinement and program verification.",
+"Redundancy provides more than one way to perform a task. Diversity uses components of different kinds or designs. Both add complexity.",
+"Reliability concerns failure-free operation over a specified time, environment and purpose. Availability concerns whether the system is operational at a point in time.",
+"POFOD is the probability of failure on demand, so 0.001 means about one failure per 1,000 service demands.",
+"The lecture treats ROCOF and MTTF as inverse measures. At 2 failures per 1,000 hours, MTTF is 1,000 divided by 2, or 500 hours.",
+"AVAIL is the fraction of time the system can be used. It includes repair and restart time.",
+"Defect testing searches for inputs that break a program. Statistical reliability testing uses an operational profile to estimate failure frequency in real use.",
+"Reliability and safety are related but distinct. A system may conform to a dangerous or incorrect specification and still cause harm.",
+"Integrity protects information from damage or corruption. Confidentiality concerns unauthorised disclosure; availability concerns denied access.",
+"Application security concerns designing the software itself to resist attacks. Infrastructure security concerns systems and networks; operational security concerns people and procedures.",
+"Logging actions helps identify what happened, so it is an example of risk detection. Avoidance prevents risk; mitigation supports recovery after a loss.",
+"The lecture lists experience-based testing, penetration testing, tool-based analysis and formal verification. Testing cannot prove that no attack will ever succeed.",
+"The four Rs are Recognition, Resistance, Recovery and Reinstatement. Resistance follows recognition and helps isolate critical parts from trouble.",
+"Each defensive layer has vulnerabilities. A failure can pass through when weaknesses in multiple layers line up.",
+"A safety case contains a claim, evidence and an argument explaining why that evidence supports the claim.",
+"Reliability engineering aims to prevent failures. Resilience engineering plans how to maintain or restore critical services when disruption occurs.",
+"Horizontal reuse is generic across domains; vertical reuse is specific to one domain.",
+"The four reuse scales are system, application, component, and object/function. Object and function reuse is the smallest scale.",
+"Reuse is most likely to improve quality when a component has been tested in conditions similar to those of its new use.",
+"A framework provides a reusable skeleton that calls application-specific code. This is inversion of control.",
+"A software product line is a family of applications sharing a core architecture and configured for different customers or settings.",
+"A complete commercial system can speed up adoption, but organisations often adapt their processes to the system rather than the other way around.",
+"Individual classes can be too detailed and specific for effective reuse. Components are more abstract and can be deployed independently.",
+"The provides interface describes the services a component offers. The requires interface describes the services it needs from others.",
+"CBSE essentials are interfaces, component standards, interoperability middleware, and a development process geared to reuse.",
+"Parameter incompatibility occurs when an operation is the same but its parameter formats or values differ.",
+"An adaptor reconciles two interfaces, for example by converting parameter formats or mapping operations. The adaptor must also be tested.",
+"According to the lecture, an executable service has a provides interface but no requires interface.",
+"A distributed system is a collection of independent computers that appears to users as one coherent system.",
+"The five characteristics are resource sharing, openness, concurrency, scalability and fault tolerance.",
+"Concurrency means several processes can run at the same time. Multiple requests may therefore act on the same data simultaneously.",
+"A partial failure occurs when one part may be down, slow or wrong while other parts cannot tell which condition applies.",
+"In a decentralised peer-to-peer system, nodes are equal. It has no single point of failure and no single point of truth.",
+"Objects are reused through classes, components through interfaces, and services through standard protocols across languages, platforms and organisations.",
+"Late binding allows the specific service provider to be chosen at deployment time or even at runtime.",
+"The stages are logical interface design, SOAP message design, and REST interface design.",
+"SOAP messages use an Envelope and Body, are XML-based, and the lecture states that they use POST.",
+"GET is safe and idempotent. POST is neither safe nor idempotent because repeating it may create another resource.",
+"SOAP is a protocol with strict rules; REST is an architectural style with guidelines. The lecture also contrasts their formats, weight and caching.",
+"A real-time system depends on both the result produced and the time at which it is produced.",
+"In hard real-time, a late result is a failure. In soft real-time, lateness degrades the service.",
+"A periodic stimulus arrives at fixed intervals, such as a sensor reading every 10 milliseconds.",
+"The listed RTOS capabilities are priority-based task scheduling, timers and clocks, device I/O and interrupt handling, inter-task communication and synchronisation, and predictable memory allocation. Worst-case predictability matters more than average speed."
+];
+const letters="ABCDEFG";
+const $=function(id){return document.getElementById(id)};
+let quiz=[],answers=[],checked=[],current=0,instant=false,armed=false,warning="",reviewFilter="all";
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function begin(indices){
+  instant=$("instant").checked;
+  let ids=indices?indices.slice():Q.map(function(_,i){return i});
+  if($("shuffleQ").checked)shuffle(ids);
+  let mix=$("shuffleO").checked;
+  quiz=ids.map(function(i){let ord=Q[i].o.map(function(_,k){return k});if(mix)shuffle(ord);return {i:i,ord:ord}});
+  answers=quiz.map(function(z){return Q[z.i].t==="multi"?[]:null});
+  checked=quiz.map(function(){return false});
+  current=0;armed=false;warning="";reviewFilter="all";
+  $("result").hidden=true;$("quizbox").hidden=false;render();window.scrollTo(0,0)
+}
+function isCorrect(i){
+  let q=Q[quiz[i].i],a=answers[i];
+  if(q.t==="multi")return a.length===q.a.length&&q.a.every(function(x){return a.indexOf(x)!==-1});
+  return a===q.a[0]
+}
+function hasAnswer(i){return Q[quiz[i].i].t==="multi"?answers[i].length>0:answers[i]!==null}
+function paintMap(){
+  $("map").innerHTML=quiz.map(function(z,i){
+    let c="";if(i===current)c+=" current";
+    if(instant&&checked[i])c+=isCorrect(i)?" correct":" incorrect";else if(hasAnswer(i))c+=" answered";
+    return '<button type="button" class="'+c.trim()+'" data-go="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+'</button>'
+  }).join("");
+  let n=quiz.filter(function(_,i){return hasAnswer(i)}).length;
+  $("bar").style.width=(n/quiz.length*100)+"%";$("count").textContent="Answered: "+n+" of "+quiz.length
+}
+function answerText(q){return q.a.map(function(k){return q.o[k]}).join("; ")}
+function render(){
+  paintMap();
+  let z=quiz[current],q=Q[z.i],a=answers[current],locked=instant&&checked[current];
+  let h='<div class="meta"><span class="tag">Question '+(current+1)+' of '+quiz.length+' · Lesson 0'+q.l+'</span><span>Lecture slide '+q.s+'</span></div>';
+  h+='<p class="q">'+q.q+'</p>';
+  if(q.t==="multi")h+='<p class="hint">Select all correct options. Choose exactly '+q.a.length+'.</p>';
+  h+='<div class="options">';
+  z.ord.forEach(function(k,pos){
+    let selected=q.t==="multi"?a.indexOf(k)!==-1:a===k;
+    let cls="option";if(locked){if(q.a.indexOf(k)!==-1)cls+=" right";else if(selected)cls+=" wrong"}else if(selected)cls+=" selected";
+    h+='<label class="'+cls+'"><input type="'+(q.t==="multi"?"checkbox":"radio")+'" name="answer" value="'+k+'" '+(selected?"checked ":"")+(locked?"disabled ":"")+'><span><b>'+letters[pos]+'.</b> '+q.o[k]+'</span></label>'
+  });
+  h+='</div>';
+  if(locked)h+='<div class="feedback '+(isCorrect(current)?"good":"bad")+'"><strong>'+(isCorrect(current)?"Correct":"Incorrect · correct answer: "+answerText(q))+'</strong>'+EX_EN[z.i]+'</div>';
+  h+='<p class="source">Source: Lesson 0'+q.l+' · slide '+q.s+'</p>';
+  h+='<div class="actions"><button class="btn secondary" type="button" data-act="prev" '+(current===0?"disabled":"")+'>&larr; Back</button>';
+  if(instant&&!locked)h+='<button class="btn secondary" type="button" data-act="check">Check</button>';
+  if(current<quiz.length-1)h+='<button class="btn" type="button" data-act="next">Next &rarr;</button>';
+  h+='<button class="btn '+(current===quiz.length-1?"":"secondary")+'" type="button" data-act="finish">Finish</button></div><p class="warn" role="status">'+warning+'</p>';
+  $("card").innerHTML=h
+}
+function go(i){current=i;armed=false;warning="";render()}
+function finish(){
+  let unanswered=quiz.filter(function(_,i){return !hasAnswer(i)}).length;
+  if(unanswered&&!armed){armed=true;warning="Unanswered questions: "+unanswered+". Press Finish again to see your result.";render();return}
+  showResult()
+}
+function reviewCard(i){
+  let z=quiz[i],q=Q[z.i],ok=isCorrect(i),a=answers[i],chosen=q.t==="multi"?a.map(function(k){return q.o[k]}).join("; "):a===null?"No answer":q.o[a];
+  return '<article class="review-item '+(ok?"good":"bad")+'"><div class="review-head"><strong>'+(ok?"✓":"✗")+' · Question '+(i+1)+'</strong><span>Lesson 0'+q.l+' · slide '+q.s+'</span><span class="state">'+(ok?"correct":hasAnswer(i)?"incorrect":"unanswered")+'</span></div><p class="q">'+q.q+'</p><p class="review-answer"><b>Your answer:</b> '+chosen+'</p>'+(!ok?'<p class="review-answer"><b>Correct answer:</b> '+answerText(q)+'</p>':'')+'<div class="feedback '+(ok?"good":"bad")+'">'+EX_EN[z.i]+'</div></article>'
+}
+function showResult(){
+  let good=quiz.filter(function(_,i){return isCorrect(i)}).length,total=quiz.length,pct=Math.round(good/total*100),bad=total-good;
+  let l5=quiz.filter(function(z,i){return Q[z.i].l===5&&isCorrect(i)}).length,n5=quiz.filter(function(z){return Q[z.i].l===5}).length;
+  let l6=quiz.filter(function(z,i){return Q[z.i].l===6&&isCorrect(i)}).length,n6=quiz.filter(function(z){return Q[z.i].l===6}).length;
+  let verdict=pct>=90?"Excellent":pct>=75?"Good work":pct>=60?"Review your mistakes":"Review the lectures";
+  $("result").innerHTML='<div class="meta"><span class="tag">Result</span><span>'+total+' questions</span></div><p class="score">'+good+' / '+total+'</p><p class="verdict">'+pct+'% · '+verdict+'. A question is correct only when all required options are selected and no extra options are chosen.</p><div class="breakdown"><div class="stat"><b>'+l5+' / '+n5+'</b><small>Lesson 05 · Dependable Systems</small></div><div class="stat"><b>'+l6+' / '+n6+'</b><small>Lesson 06 · Reuse, Distributed &amp; Real-Time</small></div></div><div class="actions" style="justify-content:flex-start"><button class="btn" type="button" data-result="again">Retry all questions</button><button class="btn secondary" type="button" data-result="wrong" '+(bad?"":"disabled")+'>Review mistakes ('+bad+')</button></div><div class="filterbar" id="filters"></div><div class="review" id="review"></div>';
+  $("result")._wrong=quiz.map(function(_,i){return i}).filter(function(i){return !isCorrect(i)});
+  $("quizbox").hidden=true;$("result").hidden=false;reviewFilter=bad?"wrong":"all";renderReview();window.scrollTo(0,0)
+}
+function renderReview(){
+  let bad=quiz.map(function(_,i){return i}).filter(function(i){return !isCorrect(i)}),good=quiz.map(function(_,i){return i}).filter(function(i){return isCorrect(i)});
+  let filters=[["all","All ("+quiz.length+")"],["wrong","Mistakes ("+bad.length+")"],["right","Correct ("+good.length+")"]];
+  $("filters").innerHTML=filters.map(function(x){return '<button type="button" data-filter="'+x[0]+'" class="'+(reviewFilter===x[0]?"active":"")+'">'+x[1]+'</button>'}).join("");
+  let list=quiz.map(function(_,i){return i}).filter(function(i){return reviewFilter==="all"||(reviewFilter==="wrong"&&!isCorrect(i))||(reviewFilter==="right"&&isCorrect(i))});
+  $("review").innerHTML=list.length?list.map(reviewCard).join(""):'<p class="verdict">There are no questions here yet.</p>'
+}
+$("card").addEventListener("change",function(e){
+  let t=e.target;if(!t.matches('input[name="answer"]'))return;
+  let k=Number(t.value),q=Q[quiz[current].i];
+  if(q.t==="multi"){
+    if(t.checked){if(answers[current].length>=q.a.length){t.checked=false;warning="Choose no more than "+q.a.length+" options.";render();return}answers[current].push(k)}
+    else answers[current]=answers[current].filter(function(x){return x!==k})
+  }else answers[current]=k;
+  warning="";armed=false;render()
+});
+$("card").addEventListener("click",function(e){
+  let b=e.target.closest("button[data-act]");if(!b)return;
+  let act=b.dataset.act;
+  if(act==="prev")go(current-1);
+  else if(act==="next")go(current+1);
+  else if(act==="finish")finish();
+  else if(act==="check"){if(!hasAnswer(current)){warning="Select an answer first.";render();return}checked[current]=true;warning="";render()}
+});
+$("map").addEventListener("click",function(e){let b=e.target.closest("button[data-go]");if(b)go(Number(b.dataset.go))});
+$("result").addEventListener("click",function(e){
+  let f=e.target.closest("button[data-filter]");if(f){reviewFilter=f.dataset.filter;renderReview();return}
+  let b=e.target.closest("button[data-result]");if(!b)return;
+  if(b.dataset.result==="again")begin();else begin($("result")._wrong.map(function(i){return quiz[i].i}))
+});
+$("restart").addEventListener("click",function(){begin()});
+begin();
+</script>
+</body>
+</html>
