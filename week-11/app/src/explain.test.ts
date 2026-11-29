@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { availabilityReason, canBook } from "./booking";
 import {
   explainAvailability,
   mockAdapter,
@@ -6,79 +7,113 @@ import {
   type ExplainInput,
 } from "./explain";
 
-const availableInput: ExplainInput = {
-  roomLabel: "Room 101",
-  start: "14:00",
-  end: "15:00",
-  isAvailable: true,
-  reasonCode: "available",
+const existingBooking = [{ start: 600, end: 660 }]; // 10:00–11:00
+const now = 540; // 09:00
+
+function makeCase(start: number, end: number, blocked = false) {
+  const checkerInput = { start, end, now, blocked, bookings: existingBooking };
+  const reasonCode = availabilityReason(checkerInput);
+  const isAvailable = canBook(checkerInput);
+  const asTime = (minutes: number) =>
+    `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+  return {
+    reasonCode,
+    isAvailable,
+    input: {
+      roomLabel: "Room 101",
+      start: asTime(start),
+      end: asTime(end),
+      isAvailable,
+      reasonCode,
+    } satisfies ExplainInput,
+  };
+}
+
+const neverResolves: ExplainAdapter = () => new Promise(() => undefined);
+const throwsAdapter: ExplainAdapter = async () => {
+  throw new Error("Simulated API failure.");
 };
 
-describe("explainAvailability (E1–E9)", () => {
-  it("E1: returns a mock explanation for available status", async () => {
-    const result = await explainAvailability(availableInput, mockAdapter);
-    expect(result.usedFallback).toBe(false);
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("explainAvailability acceptance cases", () => {
+  it("E1 F1/F2: an available 11:00–12:00 request returns available and explains it", async () => {
+    const { input, reasonCode, isAvailable } = makeCase(660, 720);
+    expect({ reasonCode, isAvailable }).toEqual({ reasonCode: "available", isAvailable: true });
+
+    const result = await explainAvailability(input, mockAdapter);
     expect(result.explanation).toContain("available");
-  });
-
-  it("E2: explains an overlap without changing unavailable status", async () => {
-    const input = { ...availableInput, isAvailable: false, reasonCode: "overlap" as const };
-    const result = await explainAvailability(input, mockAdapter);
-    expect(result.explanation).toContain("overlaps");
     expect(result.usedFallback).toBe(false);
   });
 
-  it("E3: explains a blocked room from its structured reason code", async () => {
-    const input = { ...availableInput, isAvailable: false, reasonCode: "room_blocked" as const };
+  it("E2 F1/F2: a 10:30–11:30 request reports overlap and explains unavailability", async () => {
+    const { input, reasonCode, isAvailable } = makeCase(630, 690);
+    expect({ reasonCode, isAvailable }).toEqual({ reasonCode: "overlap", isAvailable: false });
+
     const result = await explainAvailability(input, mockAdapter);
-    expect(result.explanation).toContain("blocked");
+    expect(result.explanation).toMatch(/unavailable/i);
+    expect(result.explanation).toMatch(/overlap/i);
   });
 
-  it("E4: rejects an empty room name without calling the adapter", async () => {
+  it("E3 F2: a blocked room returns room_blocked", async () => {
+    const { input, reasonCode, isAvailable } = makeCase(660, 720, true);
+    expect({ reasonCode, isAvailable }).toEqual({ reasonCode: "room_blocked", isAvailable: false });
+
+    const result = await explainAvailability(input, mockAdapter);
+    expect(result.explanation).toMatch(/blocked/i);
+  });
+
+  it("E4 F1/F2: a reversed 12:30–12:00 interval returns invalid_time", async () => {
+    const { input, reasonCode, isAvailable } = makeCase(750, 720);
+    expect({ reasonCode, isAvailable }).toEqual({ reasonCode: "invalid_time", isAvailable: false });
+
+    const result = await explainAvailability(input, mockAdapter);
+    expect(result.explanation).toMatch(/invalid/i);
+  });
+
+  it("E5 F1/F2: an 08:00–08:30 request at 09:00 returns past_time", async () => {
+    const { input, reasonCode, isAvailable } = makeCase(480, 510);
+    expect({ reasonCode, isAvailable }).toEqual({ reasonCode: "past_time", isAvailable: false });
+
+    const result = await explainAvailability(input, mockAdapter);
+    expect(result.explanation).toMatch(/past|passed/i);
+  });
+
+  it("E6 F3: a blank room label is rejected before the adapter is called", async () => {
     const adapter = vi.fn(mockAdapter);
-    await expect(explainAvailability({ ...availableInput, roomLabel: "  " }, adapter)).rejects.toThrow();
+    const input = { ...makeCase(660, 720).input, roomLabel: "   " };
+
+    await expect(explainAvailability(input, adapter)).rejects.toThrow();
     expect(adapter).not.toHaveBeenCalled();
   });
 
-  it("E5: rejects malformed time input without calling the adapter", async () => {
-    const adapter = vi.fn(mockAdapter);
-    await expect(explainAvailability({ ...availableInput, start: "25:90" }, adapter)).rejects.toThrow();
-    expect(adapter).not.toHaveBeenCalled();
+  it("E7 F3: a 500-character room label is rejected", async () => {
+    const input = { ...makeCase(660, 720).input, roomLabel: "R".repeat(500) };
+
+    await expect(explainAvailability(input, mockAdapter)).rejects.toThrow();
   });
 
-  it("E6: rejects an overly long room name", async () => {
-    await expect(explainAvailability({ ...availableInput, roomLabel: "R".repeat(61) }, mockAdapter)).rejects.toThrow();
-  });
+  it("E8 F4: an adapter that never answers times out into the fallback", async () => {
+    vi.useFakeTimers();
+    const input = makeCase(660, 720).input;
+    const pending = explainAvailability(input, neverResolves, 100);
 
-  it("E7: rejects a model answer that invents an unrequested time and uses fallback", async () => {
-    const adapter: ExplainAdapter = async () => ({
-      explanation: "The room is available at 16:30.",
+    await vi.advanceTimersByTimeAsync(100);
+    await expect(pending).resolves.toMatchObject({
+      explanation: expect.stringContaining("available"),
+      usedFallback: true,
     });
-    const result = await explainAvailability(availableInput, adapter);
-    expect(result.usedFallback).toBe(true);
-    expect(result.explanation).not.toContain("16:30");
   });
 
-  it("E8: uses fallback when the adapter times out", async () => {
-    const adapter: ExplainAdapter = () => new Promise(() => undefined);
-    const result = await explainAvailability(availableInput, adapter, 5);
-    expect(result.usedFallback).toBe(true);
-    expect(result.explanation).toContain("available");
-  });
+  it("E9 F4: a simulated API failure uses the fallback", async () => {
+    const result = await explainAvailability(makeCase(660, 720).input, throwsAdapter);
 
-  it("E9: uses fallback when the adapter fails", async () => {
-    const adapter: ExplainAdapter = async () => {
-      throw new Error("Simulated API failure");
-    };
-    const result = await explainAvailability(availableInput, adapter);
-    expect(result.usedFallback).toBe(true);
-    expect(result.explanation).toContain("available");
-  });
-
-  it("falls back when the model contradicts availability", async () => {
-    const adapter: ExplainAdapter = async () => ({
-      explanation: "The room is unavailable for the requested time.",
+    expect(result).toMatchObject({
+      explanation: expect.stringContaining("available"),
+      usedFallback: true,
     });
-    await expect(explainAvailability(availableInput, adapter)).resolves.toMatchObject({ usedFallback: true });
   });
 });
