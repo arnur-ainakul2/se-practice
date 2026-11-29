@@ -1,8 +1,8 @@
 # Week 11 — Lab report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Ainakul Arnur
+**Group:** Monday 16:00
+**Date:** 11/29/2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,10 +13,10 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Assistant I built the feature with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
-| Assistant I reviewed with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
+| Assistant I built the feature with (tool) |Codex|
+| Its exact model (with its version, or `not displayed`) |Luna 6.0|
+| Assistant I reviewed with (tool) |Claude|
+| Its exact model (with its version, or `not displayed`) |Claude Sonnet 5.5|
 | Starting point (`week-10` or `week-08`) |week-10|
 | Baseline commit — the checkpoint of Part 0 |bd67b0a|
 | Where I ran the tests (Bolt terminal / my computer / Codespace) |my computer|
@@ -380,22 +380,7 @@ I used Claude Sonnet 5.5 in the Claude website. It could not edit the project be
 What you sent, exactly (the deck's prompt):
 
 ```text
-Act as a read-only agentic code reviewer. Inspect the files and diff I provide. Review correctness, security, maintainability, and performance against these criteria:
-
-F1 Existing availability and overlap rules remain unchanged.
-F2 The explanation agrees with the deterministic result and invents no booking details.
-F3 Empty, malformed, or overly long input is rejected.
-F4 Timeout, adapter error, or unavailable model produces a safe fallback.
-F5 Generated explanation is distinguishable from confirmed booking status.
-
-AC1 Reject start ≥ end and requests in the past.
-AC2 Enforce the 120-minute maximum duration.
-AC3 Reject a blocked room.
-AC4 Reject overlapping bookings.
-AC5 Return Available / Unavailable without changing booking data.
-AC6 Preserve clear desktop and mobile UI feedback.
-
-For each finding, give severity, affected file, evidence, a reproduction or verification method, and a minimal recommendation. Clearly label confirmed findings versus hypotheses. Do not edit files.
+Act as a read-only agentic code reviewer. Inspect the proposed diff in context, repository instructions, and tests. Review correctness, security, maintainability, and performance. For each issue, provide severity, affected file, evidence, reproduction or verification method, and a minimal recommendation. Do not edit files. Clearly distinguish confirmed findings from hypotheses.
 ```
 
 The reviewer's answer, pasted unedited:
@@ -525,7 +510,7 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 | ID | Finding (short) | Category | Severity | File | How I verified it | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V1 | `validateOutput` checks status and times but not whether the explanation matches `reasonCode`. | correctness | high | `app/src/explain.ts` | Inspected `validateOutput`: after checking status polarity and requested times, it returns true without comparing the text to `reasonCode`. A false `overlap` result can therefore accept text claiming the room is blocked. | confirmed | reviewer |
-| V2 | `AGENTS.md` says endpoint-touching requests overlap, contrary to the implemented rule and tests. | correctness | medium | `app/AGENTS.md`; `app/src/utils/availabilityRules.ts`; `app/src/booking.test.ts` | Confirmed the instructions say endpoint contact is overlap; the rule uses strict `<` comparisons and T01/T08 expect touching requests to pass. Ran `npx vitest run -t "E1|T01|T08"`: 3 passed. | confirmed | reviewer |
+| V2 | `AGENTS.md` says endpoint-touching requests overlap, contrary to the implemented rule and tests. | correctness | medium | `app/AGENTS.md`; `app/src/utils/availabilityRules.ts`; `app/src/booking.test.ts` | Confirmed the instructions say endpoint contact is overlap; the rule uses strict `<` comparisons and T01/T08 expect touching requests to pass. Ran `npx vitest run -t "E1&#124;T01&#124;T08"`: 3 passed. | confirmed | reviewer |
 | V3 | E1, E8 and E9 assertions searching for `available` also match `unavailable`. | tests | low | `app/src/explain.test.ts` | Inspected the `toContain("available")` and `stringContaining("available")` assertions; JavaScript confirms `"unavailable".includes("available")` is true, so these checks can pass on the wrong wording. | confirmed | reviewer |
 
 ### 7.4 My own inspection, and the linter
@@ -583,15 +568,12 @@ The diff (`git diff`):
     +    overlap: /\b(overlap\w*|another booking|conflict\w*)\b/i,
     +    available: /\b(available|free)\b/i,
     +  };
-    +  if (!reasonSignals[input.reasonCode].test(explanation)) return false;
-    +  if (
-    +    REASON_CODES.some(
-    +      (code) => code !== input.reasonCode && reasonSignals[code].test(explanation)
-    +    )
-    +  ) {
-    +    return false;
-    +  }
-       return true;
+    -  return true;
+    +  const matchesReason = reasonSignals[input.reasonCode].test(explanation);
+    +  const mentionsConflictingReason = REASON_CODES.some(
+    +    (code) => code !== input.reasonCode && reasonSignals[code].test(explanation)
+    +  );
+    +  return matchesReason && !mentionsConflictingReason;
      }
 ```
 
@@ -608,8 +590,8 @@ The diff (`git diff`):
 ```text
     diff --git a/week-11/app/AGENTS.md b/week-11/app/AGENTS.md
     @@
-    -- AC4 Reject overlaps. A request that touches a booking at an endpoint also counts as an overlap.
-    +- AC4 Reject overlaps. Bookings that only touch at an endpoint do not overlap; intervals use half-open boundaries.
+    -AC4 Reject overlaps. A request that touches a booking at an endpoint also counts as an overlap.
+    +AC4 Reject overlaps. Bookings that only touch at an endpoint do not overlap; intervals use half-open boundaries.
 ```
 
 ### 8.3 The final run
@@ -644,7 +626,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | 11|
+| | |
 
 ---
 
@@ -659,3 +641,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      because the timeout was never armed; V1 was confirmed by a test that failed before the fix." -->
 
 <!-- Write your reflection below this line -->
+The assistant implemented availability explanations using a mock adapter; I checked the behavior in the interface. I kept a clear boundary: deterministic checks decide availability, while the explanation only describes the result. The old booking tests stayed green, and the suite now includes E1–E9 and V1. Claude’s review found V1: an explanation could give the wrong reason for the result. The contradictory-response test failed before the fix because the fallback was unused. The fix added a reasonCode-match check, and AC4 in AGENTS.md was corrected to match the booking-touch rules and tests. On rerun, E1 checks an available request touching an existing booking’s boundary, and the full suite passed. AI review is useful for hypotheses, but findings need confirmation through code and tests.

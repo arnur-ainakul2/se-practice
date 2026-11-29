@@ -114,15 +114,11 @@ function validateOutput(value: unknown, input: ExplainInput): value is ExplainOu
     overlap: /\b(overlap\w*|another booking|conflict\w*)\b/i,
     available: /\b(available|free)\b/i,
   };
-  if (!reasonSignals[input.reasonCode].test(explanation)) return false;
-  if (
-    REASON_CODES.some(
-      (code) => code !== input.reasonCode && reasonSignals[code].test(explanation)
-    )
-  ) {
-    return false;
-  }
-  return true;
+  const matchesReason = reasonSignals[input.reasonCode].test(explanation);
+  const mentionsConflictingReason = REASON_CODES.some(
+    (code) => code !== input.reasonCode && reasonSignals[code].test(explanation)
+  );
+  return matchesReason && !mentionsConflictingReason;
 }
 
 export async function mockAdapter(input: ExplainInput): Promise<ExplainOutput> {
