@@ -155,20 +155,54 @@ The real output of the same checks, run after the decision:
 
 ### 5.1 The review
 
-How you made sure the assistant could not modify files, and what it was given:
+How the assistant was kept read-only, and what it was given:
 
-<!-- Write below this line -->
+This Codex session had workspace-write tools available, so I cannot claim that file-writing capability was technically disabled. I instructed the assistant to act read-only and it did not use write tools during the review. The prompt referred to excerpts already visible in the conversation; I did not paste the source excerpts directly below the prompt.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+Review the Smart Campus for possible software risks.
+
+READ-ONLY RULES:
+- Do not access, create, edit, delete, or format any files.
+- Do not run commands or tests.
+- Do not claim that you ran tests or observed runtime behavior.
+- Do not invent files, line numbers, dependencies, outputs, or project features.
+- Base every observation on the excerpts pasted below. If the excerpts do not provide enough evidence, say so.
+
+Suggest at least five distinct risk candidates across at least three of these categories:
+correctness, maintainability, security, dependency, agent operations.
+
+For each candidate, provide:
+1. A short description of the possible risk.
+2. Its category.
+3. The exact pasted file and line(s) that prompted it. If line numbers are unavailable, identify a quoted symbol or section; do not guess line numbers.
+4. What could happen and under what conditions.
+5. Whether this is directly visible in the excerpt or is only an inference.
+6. A specific file to inspect or a safe check a human could perform to verify or reject it.
+
+Treat these as hypotheses for human investigation, not confirmed findings. Do not assign final likelihood, impact, or risk scores. If a suspected issue is contradicted by the excerpts, explain that and do not present it as a confirmed risk.
+
+
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+Based on the Smart Campus project excerpts already visible in this conversation, here are six risk candidates. These are hypotheses for human investigation, not confirmed findings. I did not run commands or tests.
+
+1. The default current time may use the device’s local time zone instead of the campus time zone. `project/src/utils/time.ts:33–35` uses `new Date().getHours()` and `getMinutes()`. If a user’s device is set to a different time zone, the displayed default could make a booking check use the wrong current time. The local-time behavior is directly visible; whether users will be in a different time zone is an inference. Verify the intended campus time zone and test with a device configured to another zone.
+
+2. The booking decision and reason-code functions repeat some rule-evaluation setup. `project/src/booking.ts:20–26` and `43–49` each call `evaluateAvailabilityRules` with the same inputs. If one mapping is later changed without the other, the boolean decision and explanation could diverge. The repeated setup is directly visible; divergence is a possible future consequence. Compare the two functions when rules change and keep a consistency test.
+
+3. `@supabase/supabase-js` is declared in `project/package.json:14–18`, but the excerpts shown do not demonstrate its use. If it is unused throughout `src/`, it adds a dependency to maintain and install without serving the current app. The declaration is visible; whether the package is unused is not established by the excerpts. Search all source files for imports and remove it only after human review.
+
+4. `project/src/data/sampleData.ts:14–16` contains booking names and purposes. If any values are real, publishing the sample data could expose personal information. The values are visible, but whether they identify real people is unknown; the project instructions describe the sample data as fictional. Verify their origin before release.
+
+5. The project listing shown in this conversation contains no `project/README.md`. Without one, a contributor may miss a project overview and usage guidance, even though `project/AGENTS.md` contains setup instructions. The missing README is visible in the listing; the resulting onboarding impact is an inference. Add or verify a project README as part of the assignment.
+
+6. The explanation system instruction mentions treating `roomLabel` as data, which suggests a future model-backed adapter could face prompt injection. However, the shown `mockAdapter` in `project/src/explain.ts:124–126` only returns fixed fallback text. The excerpts do not show a real model call, so an active prompt-injection issue is not established. Inspect any future provider adapter before connecting it.
 ```
 
 ### 5.2 The findings, investigated
@@ -178,11 +212,12 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | The default current time may use the device time zone instead of the campus time zone. | correctness | Opened `project/src/utils/time.ts:33–35`. | plausible | `nowInMinutes()` reads `new Date().getHours()` and `getMinutes()`. This could give the wrong default if a user device is in another time zone; that deployment condition was not verified. |
+| 2 | Booking decision and reason-code functions repeat the rule-evaluation setup. | maintainability | Opened `project/src/booking.ts:20–26, 43–49`. | confirmed | Both functions call `evaluateAvailabilityRules` with the same input mapping. This is visible duplication; future changes could make their results diverge. |
+| 3 | Supabase JS is an unused dependency. | dependency | Opened `project/package.json:14–18` and searched the full source tree with `rg -n -i "supabase" project/src`. | confirmed | `project/package.json:15` declares `@supabase/supabase-js`; the source search returned no matches, confirming the package is not referenced under `project/src/`. |
+| 4 | Sample booking names could expose personal data if they are real. | security | Opened `project/src/data/sampleData.ts:14–16` and `project/AGENTS.md:19, 46`. | plausible | The fixture contains `Prof. Lin` and booking purposes. The agent instructions describe sample data as fictional, but I did not independently verify the values’ origin. |
+| 5 | The copied project has no project-level README. | agent operations | Inspected the `project/` file listing. | confirmed | `project/README.md` is absent. `AGENTS.md` contains setup details, but the requested project README and a user-facing overview are still missing. |
+| 6 | A future LLM-backed explanation adapter could face prompt injection through room data. | security | Opened `project/src/explain.ts:12–20, 34–37, 124–126`; inspected the adapter used by `project/src/App.tsx`. | unsupported | The current adapter is `mockAdapter`, which returns fixed fallback text; the reviewed implementation does not show a live model call. Treat this as a future integration check, not a present vulnerability. |
 
 ---
 
@@ -195,18 +230,18 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | correctness | Device-local clock is used → device time zone differs from campus time zone → the app may reject a valid slot or accept a past one. | `project/src/utils/time.ts` | Lines 33–35 use `new Date().getHours()` and `getMinutes()`; no campus time zone is configured. | plausible | 2 | 2 | 4 | Use the campus time zone for the default clock or make the campus clock explicit and validate it. | Student | Test a fixed time in the campus zone and a device configured to a different zone; verify the displayed current time and booking decision. |
+| R2 | maintainability | Rule-evaluation setup is duplicated → one function changes without the other → the boolean decision and reason code may disagree. | `project/src/booking.ts` | `canBook` and `availabilityReason` both call `evaluateAvailabilityRules` with the same mapped inputs at lines 20–26 and 43–49. | confirmed | 2 | 2 | 4 | Extract one shared rule-input helper or one shared evaluated result so both functions use the same setup. | Student | Add a consistency test across valid, invalid, blocked and overlapping cases: `canBook(input)` must equal `availabilityReason(input) === "available"`; run `npm run test`. |
+| R3 | dependency | Supabase JS is declared but not used → it is installed without serving the app → dependency maintenance and supply-chain exposure increase. | `project/package.json` | `@supabase/supabase-js` is declared at line 15; `rg -n -i "supabase" project/src` returned no matches. | confirmed | 2 | 2 | 4 | After human review, remove the unused package and regenerate the lockfile if no feature requires it. | Student | Repeat the source search; run `npm ci`, `npm run test` and `npm run build`; inspect the dependency diff. |
+| R4 | agent operations | Project README is absent → a contributor lacks a project-level overview and usage guide → setup or intended behavior may be misunderstood. | `missing: project/README.md` | `Test-Path project/README.md` returned `False`; `AGENTS.md` has setup instructions but is not a project README. | confirmed | 2 | 1 | 2 | Add a concise README covering purpose, sample-data scope, setup, run and check commands. | Student | Check that the README exists and that each documented command matches `project/package.json`; run the documented checks. |
+| R5 | security | A fixture value is real personal data → sample data is committed or shared → a person's name or booking purpose is disclosed. | `project/src/data/sampleData.ts` | Lines 14–16 contain `Prof. Lin` and booking purposes; `project/AGENTS.md` describes the sample data as fictional, but I did not independently verify its origin. | plausible | 1 | 3 | 3 | Confirm the fixture is synthetic; replace any real names or purposes with fictional values before sharing. | Student | Verify the fixture's source and scan the project for real names, contact details or other personal data. |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+1. **R2** — score 4 (L2 × I2). The duplicate rule-evaluation setup is directly visible in `project/src/booking.ts:20–26, 43–49`; inconsistent updates could make the decision and reason code disagree.
+2. **R3** — score 4 (L2 × I2), tied for the highest confirmed score. `project/package.json:15` declares Supabase JS, while `rg -n -i "supabase" project/src` returned no matches; the unused installed dependency adds avoidable maintenance and supply-chain exposure.
 
 ---
 
@@ -218,26 +253,27 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command | yes | `project/package.json` defines `npm run test`; baseline run passed 31 tests in 2 files. |
+| 1b | Lint or type check | yes | `project/package.json` defines `npm run lint` and `npm run typecheck`; both exited successfully. |
+| 1c | Build or run from a clean copy | yes | After `npm ci`, `npm run build` succeeded and `npm run dev` started the app. |
+| 1d | Pinned dependencies | yes | `project/package-lock.json` is present and records the resolved dependency tree. |
+| 2a | README accurate | yes | `project/README.md` documents commands that match the scripts in `project/package.json`: `npm ci`, `npm run dev`, `npm run test`, `npm run lint`, `npm run typecheck`, `npm run build` and `npm run preview`. |
+| 2b | Reproducible setup | yes | `project/README.md` states Node.js 22.12.x or 24.x and npm 10+, then gives `npm ci` and the run/check commands. `npm ci` was previously run successfully from a clean dependency install. |
+| 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md` lists existing test, lint, typecheck, build and run commands and forbids secrets, production deploys, destructive commands and unreviewed dependency changes. |
+| 3a | CI | no | No CI workflow or pipeline file is present in `project/`. |
+| 3b | Logging an agent can read | yes | `project/src/App.tsx:129–132, 249–251` catches an explanation error and renders it in a `role="alert"` element. This is visible error output, not persistent application logging. |
+| 3c | Security safeguards | yes | `project/src/utils/availabilityRules.ts:33–40` validates numeric time bounds; `project/src/explain.ts:69–91` validates explanation input. This is input validation; no secret scanner is configured. |
+| 3d | Review gate before merge | no | No merge approval or branch-protection requirement is present in the copied project. `AGENTS.md:59` requires human review only for dependency changes, not all changes before merge. |
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 2 — Documented (Level 1 is 4/4 yes; Level 2 is now 3/3 yes).
 
 **Missing evidence for the next level:**
 
 <!-- Name the rows and what would have to exist. -->
--
+- **3a:** add CI that runs the project checks on every push.
+- **3d:** require human review/approval before changes are merged, through repository branch protection or a documented merge gate.
 
 ---
 
@@ -245,38 +281,167 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 ### 8.1 The first mitigation
 
-**Risk:** R?
+**Risk:** R2 — duplicated rule-evaluation setup.
 
 **What I changed, and what I rejected from the assistant's proposal:**
+
+I extracted `evaluateRules()` in `project/src/booking.ts` and made both exported functions use it. I kept the public functions and decision behavior unchanged. I rejected adding a Strategy or a larger service abstraction because there is still only one rules implementation.
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+Not feasible for this structural risk: there was no observable behavior failure before the refactor. A behavioral test for `canBook` and `availabilityReason` would pass both before and after; a test asserting a particular private helper call would couple the test to implementation details rather than protect behavior.
+
+Pre-refactor baseline run:
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+ RUN  v5.1.0 C:/Users/ARnur/Desktop/Software Enginering/se-practice/sis-05/project
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  01:52:54
+   Duration  3.06s (transform 43%, import 28%, tests 16%, worker 13%)
 ```
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/sis-05/project/src/booking.ts b/sis-05/project/src/booking.ts
+index a7c2f6e..58920bf 100644
+--- a/sis-05/project/src/booking.ts
++++ b/sis-05/project/src/booking.ts
+@@ -9,21 +9,31 @@ export interface CanBookInput {
+   bookings: { start: number; end: number }[];
+ }
+
+-/** Returns the first deterministic reason using the same precedence as canBook. */
+-export function availabilityReason({
++function evaluateRules({
+   start,
+   end,
+   now,
+   blocked,
+   bookings,
+-}: CanBookInput): ReasonCode {
+-  const rules = evaluateAvailabilityRules({
++}: CanBookInput) {
++  return evaluateAvailabilityRules({
+     start,
+     end,
+     currentTime: now,
+     blocked,
+     bookings,
+   });
++}
++
++/** Returns the first deterministic reason using the same precedence as canBook. */
++export function availabilityReason({
++  start,
++  end,
++  now,
++  blocked,
++  bookings,
++}: CanBookInput): ReasonCode {
++  const rules = evaluateRules({ start, end, now, blocked, bookings });
+
+   if (rules.invalidInterval || rules.invalidCurrentTime) return "invalid_time";
+   if (rules.startsInPast) return "past_time";
+@@ -40,13 +50,7 @@ export function canBook({
+   blocked,
+   bookings,
+ }: CanBookInput): boolean {
+-  const rules = evaluateAvailabilityRules({
+-    start,
+-    end,
+-    currentTime: now,
+-    blocked,
+-    bookings,
+-  });
++  const rules = evaluateRules({ start, end, now, blocked, bookings });
+
+   return (
+     !rules.invalidInterval &&
 ```
 
 ### 8.2 The second mitigation
 
-**Risk:** R?
+**Risk:** R3 — unused Supabase dependency.
 
 **What I changed, and what I rejected from the assistant's proposal:**
+
+After human review, I removed the unused `@supabase/supabase-js` runtime dependency and its unused transitive packages. I added `@types/node@^24.3.1` as a direct development dependency because the toolchain uses Node types; the package had previously arrived transitively. I rejected updating unrelated packages or changing the application's booking behavior.
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+> vite-react-typescript-starter@0.0.0 test
+> vitest run src/dependencies.test.mjs
+
+ RUN  v5.1.0 C:/Users/ARnur/Desktop/Software Enginering/se-practice/sis-05/project
+
+ ❯ src/dependencies.test.mjs (1 test | 1 failed) 10ms
+   ❯ R3: dependency scope (1)
+     × R3: does not install the unused Supabase client 8ms
+
+ FAIL  src/dependencies.test.mjs > R3: dependency scope > R3: does not install the unused Supabase client
+AssertionError: expected { …(4) } to not have property "@supabase/supabase-js"
+
+- Expected:
+undefined
+
++ Received:
+"^2.57.4"
+
+ ❯ src/dependencies.test.mjs:10:42
+      8| describe("R3: dependency scope", () => {
+      9|   it("R3: does not install the unused Supabase client", () => {
+     10|     expect(packageJson.dependencies).not.toHaveProperty("@supabase/sup…
+       |                                          ^
+     11|   });
+     12| });
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:56:48
+   Duration  1.27s (transform 37%, import 31%, tests 20%, worker 12%)
 ```
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/sis-05/project/package.json b/sis-05/project/package.json
+@@
+   "dependencies": {
+-    "@supabase/supabase-js": "^2.57.4",
+     "lucide-react": "^0.446.0",
+@@
+   "devDependencies": {
+     "@eslint/js": "^9.9.1",
++    "@types/node": "^24.3.1",
+
+diff --git a/sis-05/project/package-lock.json b/sis-05/project/package-lock.json
+@@ lockfile root dependency lists
+-      "@supabase/supabase-js": "^2.57.4",
++      "@types/node": "^24.3.1",
+@@ resolved packages
+- Removed the Supabase client and unused transitive auth, functions, fetch, PostgREST, realtime, storage, websocket and URL packages (127 changed lines total: 6 insertions, 121 deletions).
++ Kept `@types/node@24.3.1` as a direct dev dependency for the Vite/Vitest toolchain.
+
+diff --git a/sis-05/project/src/dependencies.test.mjs b/sis-05/project/src/dependencies.test.mjs
+new file mode 100644
++import { readFileSync } from "node:fs";
++import { describe, expect, it } from "vitest";
++
++const packageJson = JSON.parse(
++  readFileSync(new URL("../package.json", import.meta.url), "utf8")
++);
++
++describe("R3: dependency scope", () => {
++  it("R3: does not install the unused Supabase client", () => {
++    expect(packageJson.dependencies).not.toHaveProperty("@supabase/supabase-js");
++  });
++});
 ```
 
 ### 8.3 The final checks
@@ -284,23 +449,53 @@ The diff (`git diff`):
 The real output of the final test run (and any other check you ran):
 
 ```text
-(paste here)
+> npm ci --no-audit --no-fund
+added 288 packages in 19s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+
+> npm run test
+> vitest run
+
+ RUN  v5.1.0 C:/Users/ARnur/Desktop/Software Enginering/se-practice/sis-05/project
+
+ Test Files  3 passed (3)
+      Tests  32 passed (32)
+   Start at  02:03:30
+   Duration  1.62s (transform 60%, import 22%, worker 9%, tests 8%)
+
+> npm run lint
+> eslint .
+
+> npm run typecheck
+> tsc --noEmit -p tsconfig.app.json
+
+> npm run build
+> vite build
+vite v6.4.5 building for production...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+✓ 1574 modules transformed.
+dist/index.html                   0.73 kB │ gzip:  0.41 kB
+dist/assets/index-B56KPq75.css   13.58 kB │ gzip:  3.38 kB
+dist/assets/index-BVk6CdMq.js   163.97 kB │ gzip: 52.60 kB
+✓ built in 7.18s
 ```
 
 Tests and checks I did not run, and why:
 
-<!-- Write below this line. "None" only if it is true. -->
+`npm run dev` and `npm run preview` were not rerun after these code/dependency-only changes; no browser behavior changed. `npm audit` was not run as a separate check; `npm ci` used `--no-audit`. The Vite build warning about outdated `caniuse-lite` remains.
 
 ### 8.4 Updated scores and what remains
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
-| | | | | | | | |
+| R2 | 2 | 2 | 4 | 1 | 2 | 2 | `project/src/booking.ts` now maps the inputs in one `evaluateRules()` helper; all 32 tests pass. |
+| R3 | 2 | 2 | 4 | 1 | 1 | 1 | `npm ls @supabase/supabase-js` reports `(empty)`; `npm ci` and the R3 test pass, and the lockfile removes the package tree. |
 
 **Remaining limitations and trade-offs:**
 
-<!-- Write below this line -->
+The R2 change reduces the chance that the boolean decision and reason-code path drift, but does not eliminate the need for tests when rules change. R3 removes an unused runtime dependency; `@types/node` remains as an explicit development dependency for the toolchain. R1's time-zone assumption and R5's fixture provenance remain unresolved. The build still reports an outdated Browserslist database, and a separate `npm audit` was not run.
 
 ---
 
