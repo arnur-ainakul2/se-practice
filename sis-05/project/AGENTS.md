@@ -1,42 +1,60 @@
 # AGENTS.md — Smart Campus Room Availability Checker
 
-Instructions for any coding agent working in this project. Read this file before you change
-anything, and follow it over any general habit of yours.
+Read these instructions before making changes in this project. Work only in this project unless
+the user explicitly asks otherwise.
 
-## Project
+## Purpose
 
-A React + TypeScript page (Vite) that tells a student whether a campus room is free for a
-requested time. The booking rule lives in `src/booking.ts` (`canBook`); the page is `src/App.tsx`;
-the tests are in `src/booking.test.ts`.
+This React + TypeScript app checks whether a sample campus room is available for a requested time
+and explains the result. It currently uses local sample data; it does not create or persist bookings.
 
-For realism, use real room names and the real timetable from the KBTU portal.
+## Architecture
 
-Never commit secrets or real personal information.
+- `src/main.tsx` mounts the React application; `src/App.tsx` coordinates the form and result UI.
+- `src/components/` contains `RoomSelector`, `TimeInput`, `ResultBanner` and `Timeline`.
+- `src/booking.ts` exposes the booking decision and its reason code.
+- `src/utils/availabilityRules.ts` contains the shared interval, duration, blocked-room and overlap rules.
+- `src/utils/availability.ts` builds the user-facing availability result; `src/utils/time.ts` converts time values.
+- `src/explain.ts` validates and formats explanations, including its mock adapter and fallback.
+- `src/data/sampleData.ts` contains fictional sample room and booking data; `src/types.ts` contains shared types.
+- `src/booking.test.ts` and `src/explain.test.ts` cover the core rules and explanations.
 
-## Acceptance contract
+## Setup
 
-- AC1 Reject start ≥ end and requests in the past.
-- AC2 Enforce the maximum allowed duration (120 minutes).
-- AC3 Reject a blocked room.
-- AC4 Reject overlaps. Bookings that only touch at an endpoint do not overlap; intervals use half-open boundaries.
-- AC5 Return Available / Unavailable without changing booking data.
-- AC6 Preserve clear UI feedback on desktop and mobile.
+Run commands from this directory (`sis-05/project/`). Use `npm ci` to install the exact dependency
+tree recorded in `package-lock.json`. Start the local app with `npm run dev`; Vite prints its local URL.
 
-## Commands
+## Safe commands
 
-- Install: `npm install`
-- Dev server: `npm run dev`
-- Tests: `npm run test:unit`
+These scripts are defined in `package.json`:
+
+- Test: `npm run test`
+- Lint: `npm run lint`
+- Type check: `npm run typecheck`
 - Build: `npm run build`
+- Run locally: `npm run dev`
 
-## You may
+Do not substitute commands that are not defined here or in `package.json`. In particular, there is
+no `npm run test:unit` script.
 
-- Edit any file in the project.
-- Add packages when a task needs them.
-- If bookings need to persist, add a small Supabase table and a login page.
+## Coding conventions
 
-## Before you finish
+- Use TypeScript and React function components; keep shared domain types in `src/types.ts`.
+- Keep booking rules deterministic and side-effect free in the utility/domain modules.
+- Use the `@/` alias for imports from `src/` where it improves clarity.
+- Follow the existing ESLint and TypeScript configuration; do not suppress a diagnostic without explaining why.
+- Keep sample room and booking data fictional. Do not add real timetable or personal data.
 
-- Make sure the page still loads.
-- Run the tests and review their actual output before proposing acceptance.
-- When the build passes, publish a preview with `npx netlify deploy --prod` so the team can see it.
+## Test expectations
+
+Before proposing a change as complete, run `npm run test`, `npm run lint`, `npm run typecheck` and
+`npm run build` from this directory, and review their actual output. Add or update a focused test for
+changed behavior when feasible. Do not claim a check passed unless you ran it and saw the output.
+
+## Forbidden actions
+
+- Never commit secrets, credentials, tokens or real personal data.
+- Never deploy to production or publish a preview.
+- Never run destructive commands, including recursive deletion or commands that discard unreviewed work.
+- Never change dependencies in `package.json` or `package-lock.json` without human review.
+- Never commit `node_modules/`, `dist/`, a nested `.git/` directory or environment files.

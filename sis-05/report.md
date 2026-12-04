@@ -1,8 +1,8 @@
 # SIS #05 — Report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:**Ainakul Arnur
+**Group:**Monday 16:00
+**Date:**12/4/2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,13 +13,13 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Project (name, and what it does in one line) | |
-| Language and stack | |
-| Where it comes from (my own / Smart Campus / other: say what) | |
-| Baseline commit — the project brought in unchanged (§3 of the README) | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Where I ran the commands (my computer / Codespace / Bolt terminal / …) | |
+| Project (name, and what it does in one line) |Smart Campus|
+| Language and stack |TypeScript, React, Vite, Vitest |
+| Where it comes from (my own / Smart Campus / other: say what) |Smart Campus|
+| Baseline commit — the project brought in unchanged (§3 of the README) |37118ad|
+| Assistant (tool) |Codex|
+| Exact model (with its version, or `not displayed`) |Luna 6.0|
+| Where I ran the commands (my computer / Codespace / Bolt terminal / …) | my computer|
 
 ---
 
@@ -31,11 +31,11 @@ Real paths in `project/`.
 
 | Part | Where (paths) and what it does |
 | --- | --- |
-| Entry points | |
-| Modules | |
-| Dependencies (and where they are declared) | |
-| Tests | |
-| Build / run scripts | |
+| Entry points | `project/index.html` loads `project/src/main.tsx`, which mounts the React app in `project/src/App.tsx`. `App.tsx` renders the room selector, time inputs, availability result and timeline. |
+| Modules | `project/src/booking.ts` exposes `canBook` and `availabilityReason`; `project/src/utils/availabilityRules.ts` evaluates the shared time, duration, blocked-room and overlap rules; `project/src/utils/availability.ts` builds the user-facing result; `project/src/utils/time.ts` handles time conversion; `project/src/explain.ts` creates/validates explanations with a mock adapter and fallback; `project/src/data/sampleData.ts` holds the sample room and bookings; `project/src/components/` contains `RoomSelector`, `TimeInput`, `ResultBanner` and `Timeline`; `project/src/types.ts` defines shared types; `project/src/index.css` contains styles. |
+| Dependencies (and where they are declared) | Runtime packages are declared in `project/package.json`: React, React DOM, Lucide React and Supabase JS. Development/build packages include Vite, TypeScript, Vitest, ESLint, Tailwind CSS and related plugins. `project/package-lock.json` records the resolved dependency tree. |
+| Tests | `project/src/booking.test.ts` covers booking rules and availability; `project/src/explain.test.ts` covers explanation output, validation and fallback behavior. Run both with `npm run test` from `project/`. |
+| Build / run scripts | Scripts in `project/package.json`: `npm run dev` starts Vite; `npm run test` runs Vitest; `npm run lint` runs ESLint; `npm run typecheck` runs TypeScript; `npm run build` builds with Vite; `npm run preview` serves the build. |
 
 ### 2.2 Commands
 
@@ -44,16 +44,26 @@ At least three. **Kind:** `test`, `lint`, `type`, `build` or `run`. **Exists:** 
 
 | Command | Kind | Exists | Result | Note |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
+| `npm run test` | test | yes | pass | 2 test files passed; 31 tests passed. |
+| `npm run lint` | lint | yes | pass | ESLint exited with code 0 and no findings. |
+| `npm run typecheck` | type | yes | pass | `tsc --noEmit -p tsconfig.app.json` exited with code 0. |
+| `npm run build` | build | yes | pass | Vite built successfully; it printed a warning that `caniuse-lite` is outdated. |
+| `npm run dev -- --host 127.0.0.1` | run | yes | pass | Vite reported ready at `http://127.0.0.1:5173/`; I opened it and confirmed the app displayed. |
 
 ### 2.3 Baseline output
 
 The **real** output of the baseline test run (or of running the program, if there were no tests):
 
 ```text
-(paste here)
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+ RUN  v5.1.0 C:/Users/ARnur/Desktop/Software Enginering/se-practice/sis-05/project
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  10:47:54
+   Duration  1.44s (transform 66%, import 19%, tests 9%, worker 7%)
 ```
 
 ### 2.4 Weaknesses and missing checks
@@ -63,9 +73,10 @@ it) or `assumption` (not yet shown).
 
 | # | Weakness or missing check | Evidence | Kind |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | The agent instructions name a test command that does not exist, so an agent following them literally cannot run the suite. | `project/AGENTS.md:29` says `npm run test:unit`; `project/package.json` defines `test` as `vitest run` and has no `test:unit` script. | fact |
+| 2 | The agent instructions tell the agent to deploy to production, which is not an appropriate safe default for this assignment. | `project/AGENTS.md:42` says to run `npx netlify deploy --prod` after a successful build. | fact |
+| 3 | The copied project has no project-level README explaining setup and use. | `project/README.md` is absent; listing `project/` shows `AGENTS.md`, package files and source but no `README.md`. | fact |
+| 4 | There is no CI workflow to automatically run checks on changes. | No workflow file exists under `.github/workflows/` in the copied project; the project file listing contains no CI configuration. | fact |
 
 ### 2.5 Acceptance criteria
 
@@ -73,9 +84,10 @@ Three to five things that must still be true after every change, and how you che
 
 | ID | Must remain true | How I check it (a test, a command, a step) |
 | --- | --- | --- |
-| AC1 | | |
-| AC2 | | |
-| AC3 | | |
+| AC1 | Reject invalid intervals (start ≥ end, out-of-day values) and requests that start at or before the current time. | `npm run test`; `project/src/booking.test.ts` AC1 cases and `project/src/explain.test.ts` invalid/past-time cases. |
+| AC2 | Allow a booking of exactly 120 minutes and reject one longer than 120 minutes. | `npm run test`; `project/src/booking.test.ts` AC2 cases. |
+| AC3 | Reject blocked rooms and overlapping bookings, while allowing bookings that only touch an endpoint. | `npm run test`; `project/src/booking.test.ts` AC3 and AC4 cases. |
+| AC4 | Return consistent Available/Unavailable results and do not mutate existing booking data. | `npm run test`; `project/src/booking.test.ts` AC5 and R4 cases. |
 
 ---
 
@@ -85,9 +97,9 @@ Three to five things that must still be true after every change, and how you che
 
 | | |
 | --- | --- |
-| File (`project/AGENTS.md` or `project/CLAUDE.md`) | |
-| Created or improved? | |
-| Does the assistant load it by itself? (`yes` / `no, I pasted it` / `not sure, I pasted it`) | |
+| File (`project/AGENTS.md` or `project/CLAUDE.md`) | `project/AGENTS.md` |
+| Created or improved? | Improved the existing file after the baseline commit. |
+| Does the assistant load it by itself? (`yes` / `no, I pasted it` / `not sure, I pasted it`) | No. I opened and read it manually; I pasted the relevant instructions into the conversation before using them. |
 
 ### 3.2 What it covers
 
@@ -95,13 +107,13 @@ Where each topic is in the file (the heading, or the line).
 
 | Topic | Where in the file |
 | --- | --- |
-| Purpose | |
-| Architecture | |
-| Setup | |
-| Safe commands | |
-| Coding conventions | |
-| Test expectations | |
-| Forbidden actions | |
+| Purpose | `project/AGENTS.md`, heading `Purpose` (lines 6–9) |
+| Architecture | `project/AGENTS.md`, heading `Architecture` (lines 11–20) |
+| Setup | `project/AGENTS.md`, heading `Setup` (lines 22–25) |
+| Safe commands | `project/AGENTS.md`, heading `Safe commands` (lines 27–38) |
+| Coding conventions | `project/AGENTS.md`, heading `Coding conventions` (lines 40–46) |
+| Test expectations | `project/AGENTS.md`, heading `Test expectations` (lines 48–52) |
+| Forbidden actions | `project/AGENTS.md`, heading `Forbidden actions` (lines 54–60) |
 
 ---
 
@@ -109,24 +121,32 @@ Where each topic is in the file (the heading, or the line).
 
 ### 4.1 The maintainability problem
 
-<!-- One problem: the file and lines, and why it makes the code harder to change. Write below this line -->
+`project/src/App.tsx:73–94` mixes the click handler with part of the availability workflow. `onCheck` checks whether the time fields parsed, builds an Unavailable `CheckResult` itself for malformed input, and otherwise calls `checkAvailability`. This puts UI state updates and result construction next to the domain decision flow. If the app later adds another screen or client for the same check, this handler logic could be duplicated. The actual interval, duration and overlap rules are already centralized in `project/src/utils/availabilityRules.ts`.
 
 ### 4.2 The pattern I evaluated
 
-<!-- Strategy, Adapter, or another you can name; what it would change for this problem. Write below this line -->
+I evaluated **Strategy**: an availability policy could be passed into the UI handler so different clients or room types could choose different decision rules. That only helps if the project has multiple policies to switch between. It currently has one rule set, already shared through `availabilityRules.ts`; adding a strategy interface and another module now would add indirection without making a real change easier. The existing `checkAvailability` boundary is enough for the current app.
 
 ### 4.3 My decision, before and after
 
-**Decision:** applied / not warranted
+**Decision:** not warranted
 
-<!-- Why, and the structure before and after (functions, modules, or a diagram in a code block). Write below this line -->
+No code refactor was made. The concern is limited to the form handler's coordination of input validation and result state; the core booking rules are already outside the React component. A Strategy would not simplify a single-policy project. **Before:** `App.tsx` parses the inputs and `onCheck` selects the invalid-input result or calls `checkAvailability`; `availability.ts` delegates rule evaluation to `availabilityRules.ts`. **After:** unchanged. If a second booking policy or non-React client is added, extracting an application service or introducing a Strategy can be reconsidered then.
 
 ### 4.4 The acceptance criteria still hold
 
 The real output of the same checks, run after the decision:
 
 ```text
-(paste here)
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+ RUN  v5.1.0 C:/Users/ARnur/Desktop/Software Enginering/se-practice/sis-05/project
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  11:02:43
+   Duration  404ms (import 40%, transform 28%, tests 18%, worker 14%)
 ```
 
 ---
