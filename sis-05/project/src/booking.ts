@@ -9,6 +9,22 @@ export interface CanBookInput {
   bookings: { start: number; end: number }[];
 }
 
+function evaluateRules({
+  start,
+  end,
+  now,
+  blocked,
+  bookings,
+}: CanBookInput) {
+  return evaluateAvailabilityRules({
+    start,
+    end,
+    currentTime: now,
+    blocked,
+    bookings,
+  });
+}
+
 /** Returns the first deterministic reason using the same precedence as canBook. */
 export function availabilityReason({
   start,
@@ -17,13 +33,7 @@ export function availabilityReason({
   blocked,
   bookings,
 }: CanBookInput): ReasonCode {
-  const rules = evaluateAvailabilityRules({
-    start,
-    end,
-    currentTime: now,
-    blocked,
-    bookings,
-  });
+  const rules = evaluateRules({ start, end, now, blocked, bookings });
 
   if (rules.invalidInterval || rules.invalidCurrentTime) return "invalid_time";
   if (rules.startsInPast) return "past_time";
@@ -40,13 +50,7 @@ export function canBook({
   blocked,
   bookings,
 }: CanBookInput): boolean {
-  const rules = evaluateAvailabilityRules({
-    start,
-    end,
-    currentTime: now,
-    blocked,
-    bookings,
-  });
+  const rules = evaluateRules({ start, end, now, blocked, bookings });
 
   return (
     !rules.invalidInterval &&
