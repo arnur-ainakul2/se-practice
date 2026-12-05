@@ -695,6 +695,7 @@ Tests and checks I did not run, and why:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R2 | 2 | 2 | 4 | 1 | 2 | 2 | `project/src/booking.ts` now maps the inputs in one `evaluateRules()` helper; all 32 tests pass. |
 | R3 | 2 | 2 | 4 | 1 | 1 | 1 | `npm ls @supabase/supabase-js` reports `(empty)`; `npm ci` and the R3 test pass, and the lockfile removes the package tree. |
+| R4 | 2 | 1 | 2 | 1 | 1 | 1 | Added `project/README.md` in commit `9e55c61`; it documents the project and setup commands matching `package.json`. |
 
 **Remaining limitations and trade-offs:**
 
@@ -708,24 +709,24 @@ The R2 change reduces the chance that the boolean decision and reason-code path 
 
 | Safeguard | For this project |
 | --- | --- |
-| The task | |
-| Isolation (branch or worktree) | |
-| Allowed files | |
-| Commands | |
-| Time limit | |
-| Prohibited operations | |
-| Required artifacts | |
-| Human approval, failure and rollback | |
+| The task | Add `src/utils/time.test.ts` with focused tests for `src/utils/time.ts`: valid and invalid `HH:MM` values, the `24:00` boundary, and minute/label conversions. Do not change product code; report any behavior issue instead. |
+| Isolation (branch or worktree) | Use a separate worktree on branch `codex/agent-time-tests`, created from the reviewed `sis-05` commit. Do not work in the shared worktree. |
+| Allowed files | Only `project/src/utils/time.test.ts`. If the test reveals a source-code issue, report it and stop for human review. |
+| Commands | From `project/`: `npm ci`; `npm run test -- src/utils/time.test.ts`; `npm run lint`; `npm run typecheck`; `npm run build`. Do not run commands outside this list. |
+| Time limit | 15 minutes. Stop and report status if the limit is reached. |
+| Prohibited operations | Do not edit other files, change dependencies, use real personal data or secrets, deploy or publish, run destructive commands, or merge/commit to the shared branch. |
+| Required artifacts | Changed-file list, short change summary, full diff, focused test output, full test output, lint/typecheck/build logs, and a note of risks, failures and assumptions. |
+| Human approval, failure and rollback | The agent must not merge. The student reviews the diff, changed-file list and logs, then decides whether to cherry-pick/merge. If any command fails or the agent exceeds its limit, stop without merging and report the actual output. Preserve the diff and logs; rollback by discarding only the isolated worktree/branch after review, never by resetting the shared branch. |
 
 ### 9.2 Release decision
 
-**Decision:** GO / CONDITIONAL / NO-GO
+**Decision:** CONDITIONAL
 
 <!-- Keep one word above. GO is not allowed while any confirmed risk still scores 6 or more.
      Then 80-150 words: the test evidence, the register, the readiness level. Name at least two
      risk IDs. -->
 
-<!-- Write your justification below this line -->
+All critical local checks passed after the mitigations: `npm ci` installed 288 packages; `npm run test` passed 32 tests in 3 files; lint, typecheck and build passed. The build still warns that `caniuse-lite` is outdated, and the install reports that esbuild's script is not covered by the allowScripts policy. Confirmed R2 and R3 now score 2 and 1; R4's missing README was addressed and its residual score is 1. No confirmed risk reaches the no-GO threshold of 6. I choose CONDITIONAL because plausible R1 (campus versus device time zone, score 4) and R5 (sample-data provenance, score 3) remain unchecked. The audit is Level 2; CI and a general merge approval gate are absent. Owner: student; keep the demo read-only, verify fixture values are synthetic, and confirm the time-zone assumption before public use.
 
 ---
 
@@ -743,6 +744,14 @@ The R2 change reduces the chance that the boolean decision and reason-code path 
 
 <!-- Write your reflection below this line -->
 
+I worked on Smart Campus, a room availability checker built with React and TypeScript. It checks whether a fictional room is free at a chosen time; bookings are not saved. I used Codex, which could read the README, source code, tests and `AGENTS.md`. It also pasted the relevant `AGENTS.md` instructions into our conversation. The report lists the model as `Luna 6.0`; I confirmed the model name shown in the interface: Luna 6.0.
+
+The most useful suggestion was to check the Supabase dependency. It was declared in `package.json`, but a search found no use in `project/src`. A test failed before the fix and passed after the package was removed and dependencies were installed cleanly. The time-zone concern was weaker: the code reads the device’s local time, but I did not check whether that differs from campus time, so R1 remains plausible.
+
+Codex ran the tests, lint, typecheck and build. I opened the app in a browser, reviewed the risk scores and approved the CONDITIONAL decision. The baseline had 31 passing tests; after adding the dependency test, there were 32. The duplicated setup in `booking.ts` was replaced with a shared `evaluateRules()` helper. A test that failed before this refactor was not useful because the behavior already passed before the change.
+
+`AGENTS.md` lists the project’s commands and forbids committing secrets, production deployment and destructive actions. The README helped raise the audit to Level 2. CI and a general review gate remain future improvements. During Task 4, Codex did not change files, but its write tools were still available, so read-only behavior depended on my instruction rather than enforced permissions.
+
 ---
 
 ## 11. AI evidence appendix
@@ -753,37 +762,37 @@ At least **three** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Codex, 2026-12-04 |
+| Exact model | Luna 6.0 |
+| Prompt (summary) | Read-only risk review of Smart Campus. Rules: no file access or edits, no commands or tests, no invented files or line numbers. Asked for at least five risk candidates across at least three categories, each with description, category, the exact file and lines that prompted it, what could happen, whether it is visible or inferred, and a safe human check. Full prompt text is in §5.1. |
+| Output I used | Six risk candidates: device-local time zone in `time.ts`; duplicated rule-evaluation setup in `booking.ts`; possibly unused `@supabase/supabase-js`; sample booking data in `sampleData.ts`; missing `README.md`; a hypothetical prompt-injection risk in `explain.ts`. Full answer is in §5.1. |
+| Problems I found in it | The assistant had write tools available, so read-only mode relied on my instruction. The model said itself that the Supabase item and the sample-data item were not established by the excerpts. Candidate 6 turned out to be unsupported: `mockAdapter` returns fixed fallback text and makes no model call. The prompt referred to excerpts already visible in the conversation instead of pasting them below it. |
+| Changes I made | Labelled the six items in §5.2 as confirmed, plausible or unsupported. Dropped candidate 6 from the risk register. Kept the other five as R1–R5. |
+| How I verified it | Opened `time.ts:33–35`, `booking.ts:20–26, 43–49`, `package.json:14–18`, `sampleData.ts:14–16` and `explain.ts:124–126`. Ran `rg -n -i "supabase" project/src` (no matches). Checked with `Test-Path project/README.md`, which returned `False`. |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Codex, 2026-12-04 |
+| Exact model | Luna 6.0 |
+| Prompt (summary) | Mitigate R2: `canBook` and `availabilityReason` both build the same input for `evaluateAvailabilityRules`. Make the smallest change that removes the duplication. Keep public behavior and signatures unchanged, do not add new abstractions, and show a diff. If a failing test before the fix is not feasible, explain why. |
+| Output I used | A private helper `evaluateRules()` in `project/src/booking.ts` that both exported functions call. Also an explanation that a behavioral test would pass both before and after the refactor, so a pre-fix failing test is not feasible. |
+| Problems I found in it | The assistant first suggested a Strategy-style rules object or a separate service module. That is unjustified because there is only one rules implementation. A test asserting that the private helper is called would couple the test to implementation details. |
+| Changes I made | Rejected the Strategy/service proposal and kept only the helper. Left the existing 31 tests unchanged. Documented in §8.1 why a failing-first test is not feasible. |
+| How I verified it | Ran `npm run test` before (31 tests, 2 files) and after the change (all passing), then `npm run lint`, `npm run typecheck` and `npm run build`. Reviewed `git diff` to confirm that only `booking.ts` changed and that the reason precedence is the same. |
 
 ### 11.3 Exchange 3
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Codex, 2026-12-04 |
+| Exact model | Luna 6.0 |
+| Prompt (summary) | Mitigate R3: `@supabase/supabase-js` is declared but not used under `project/src`. Write a test that fails while the package is declared, then remove the dependency, update the lockfile, run a clean install and show the diff. Do not update unrelated packages. |
+| Output I used | `src/dependencies.test.mjs`, which asserts that `package.json` dependencies do not contain `@supabase/supabase-js`. Then the removal from `package.json`, the regenerated `package-lock.json`, and `@types/node@^24.3.1` added as a direct devDependency. |
+| Problems I found in it | The first lockfile diff showed `@types/node` disappearing together with the Supabase tree, even though the toolchain uses Node types. The package had only been installed transitively. The diff also touched many lockfile lines, so I had to check that nothing unrelated changed. |
+| Changes I made | Kept `@types/node` as an explicit devDependency. Rejected any update of unrelated packages. Approved the test as the proof of the fix. |
+| How I verified it | Ran the new test before the fix (1 failed: unexpected property `@supabase/supabase-js`). After the change, `npm ci` (288 packages), `npm run test` (3 files, 32 tests), lint, typecheck and build all passed. `npm ls @supabase/supabase-js` reports `(empty)`. |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
@@ -791,4 +800,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | No failed or errored checks are being kept in `submission.yml`. |
