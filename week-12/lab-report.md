@@ -14,7 +14,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) |week-11|
-| Baseline commit — Part 1, step 5 | |
+| Baseline commit — Part 1, step 5 |af6d8a3|
 | Code-based stack (language, framework, test runner) | |
 | Low-code builder | |
 | Assistant (tool) |Codex|
@@ -63,7 +63,7 @@ Command: npm test
 
 ### 3.1 The user story
 
-<!-- One story both builds share: As a ..., I want ..., so that ... -->
+As a student, I want to check whether Room A-101 is available for a future start time and duration, so that I can see a clear decision and reason before making plans.
 
 ### 3.2 SC1–SC6, for both builds
 
@@ -71,25 +71,25 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | ID | Criterion (the deck's) | Code-based build | Low-code build |
 | --- | --- | --- | --- |
-| SC1 | Start time must be in the future. | | |
-| SC2 | Duration must be greater than zero and at most 120 minutes. | | |
-| SC3 | Overlapping bookings are unavailable. | | |
-| SC4 | Blocked room is unavailable. | | |
-| SC5 | Display a clear decision without changing existing bookings. | | |
-| SC6 | Invalid input receives understandable feedback. | | |
+| SC1 | Start time must be in the future. | `start` and editable `now` time inputs; return `past_time` when `start <= now`, with a “Choose a start time later than now” message. | Start-time and current-time controls; workflow returns `past_time` when `start <= now`, with the same clear message. |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | Whole-number `durationMinutes` input; reject values <= 0 as `invalid_time` and values > 120 as `too_long`, with an explanatory message. | Whole-number duration input; apply the same validation and return `invalid_time` or `too_long` with an explanatory message. |
+| SC3 | Overlapping bookings are unavailable. | Compare the requested interval with fixed B1 and B2 using `start < booking.end && end > booking.start`; show `overlap` and identify the conflicting booking. | Store fixed B1 and B2 as builder data; apply the same overlap rule and show `overlap` with the conflicting booking. |
+| SC4 | Blocked room is unavailable. | Yes/no `roomBlocked` control; if yes, return `room_blocked` and “Room A-101 is blocked.” | Yes/no room-status control; if yes, return `room_blocked` and “Room A-101 is blocked.” |
+| SC5 | Display a clear decision without changing existing bookings. | Show `isAvailable`, `reasonCode`, and `message`; keep B1 and B2 fixed and unchanged by checks. | Display the same three outputs; keep bookings in fixed data separate from requests so checks do not change them. |
+| SC6 | Invalid input receives understandable feedback. | Validate the time format, whole-number duration, duration range, and end-of-day boundary; display the applicable reason code and a clear message. | Validate the same fields and boundaries in the workflow; display the applicable reason code and a clear message. |
 
 ### 3.3 Inputs and outputs
 
 | Field | Type and allowed values | Code-based control or value | Low-code control or value |
 | --- | --- | --- | --- |
-| `start` | | | |
-| `durationMinutes` | | | |
-| `roomBlocked` | | | |
-| `now` | | | |
-| `bookings` | | | |
-| `isAvailable` | | | |
-| `reasonCode` | | | |
-| `message` | | | |
+| `start` | Input: same-day time, `HH:MM` | Time input labelled Start time | Time picker / time input labelled Start time |
+| `durationMinutes` | Input: whole number of minutes | Number input, integer, minimum 1 | Number input, whole minutes |
+| `roomBlocked` | Input: yes / no | Yes/no select or toggle | Yes/no select or toggle |
+| `now` | Input: same-day time, `HH:MM`; 09:00 in tests | Editable current-time input, set to 09:00 for tests | Editable current-time input, set to 09:00 for tests |
+| `bookings` | Input: fixed list B1 10:00–11:00 and B2 14:00–15:00; never changed by a check | Read-only fixed data in the app | Fixed data collection/table, separate from check requests |
+| `isAvailable` | Output: true / false | Read-only result display | Read-only boolean/text output |
+| `reasonCode` | Output: `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, or `available` | Read-only result display | Read-only text output |
+| `message` | Output: clear sentence explaining the decision | Read-only result message | Read-only result message |
 
 ---
 
@@ -186,14 +186,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
-| T8 | | | | | | |
+| T1 | 11:30, 60 min | Available · `available` | | | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
+| T8 | Run T1–T7, then inspect bookings | still exactly B1 and B2 · `unchanged` | | | | |
 
 ---
 
