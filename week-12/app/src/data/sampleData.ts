@@ -4,14 +4,14 @@ import type { Room, Booking } from "@/types";
 export const rooms: Room[] = [
   {
     id: "r1",
-    name: "Aurora Hall 101",
-    building: "North Wing",
-    capacity: 30,
+    name: "Room A-101",
+    building: "Fictional Campus",
+    capacity: 0,
     blocked: false,
   },
 ];
 
 export const bookings: Booking[] = [
-  { id: "b1", room_id: "r1", start: 540, end: 600, bookedBy: "Prof. Lin", purpose: "Calculus review" },
-  { id: "b2", room_id: "r1", start: 720, end: 780, bookedBy: "Study Group A", purpose: "Capstone sync" },
+  { id: "B1", room_id: "r1", start: 600, end: 660, bookedBy: "N/A", purpose: "Fixed booking B1" },
+  { id: "B2", room_id: "r1", start: 840, end: 900, bookedBy: "N/A", purpose: "Fixed booking B2" },
 ];

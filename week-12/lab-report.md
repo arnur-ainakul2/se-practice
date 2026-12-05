@@ -15,7 +15,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) |week-11|
 | Baseline commit — Part 1, step 5 |af6d8a3|
-| Code-based stack (language, framework, test runner) | |
+| Code-based stack (language, framework, test runner) |React, TypeScript, Vite, Vitest|
 | Low-code builder | |
 | Assistant (tool) |Codex|
 | Its exact model (with its version, or `not displayed`) |Luna 6.0|
@@ -99,14 +99,19 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `app/src/validation.ts` — `validateAvailabilityInput` | Parses same-day `HH:MM` start and current-time inputs, checks that duration is a positive whole number, and rejects intervals ending after 24:00 with `invalid_time`. |
+| Availability calculation | `app/src/booking.ts` — `checkContractAvailability` | Applies the fixed precedence: `past_time`, `too_long`, `room_blocked`, `overlap`, then `available`; returns `isAvailable`, `reasonCode`, and a message without mutating bookings. |
+| UI display | `app/src/App.tsx` — `App` / `onCheck` | Collects start, duration, blocked status and now; displays the fixed bookings and the decision, reason code, and message. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+From `week-12/app/`:
+npm install
+npm run dev
+
+Run the existing and Week 12 tests:
+npm test
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -115,14 +120,20 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Contract supplied: the complete Week 12 README §3, including the scenario, fixed data, input/output fields, ordered rules and reason codes, SC1–SC6, and T1–T8.
+
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my computer project (React + TypeScript, Vite). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+Implemented the Week 12 Smart Campus contract in the React + TypeScript + Vite project. Added input validation in `src/validation.ts`, the ordered deterministic decision function in `src/booking.ts`, and the form and result display in `src/App.tsx`. Updated the fictional room and fixed bookings to Room A-101, B1 10:00–11:00, and B2 14:00–15:00 in `src/data/sampleData.ts`; added contract result and booking types in `src/types.ts`; and added T1–T8 plus invalid-input tests in `src/contract.test.ts`.
+
+Limitations: this is a local, read-only checker with fictional fixed data; it has no login, persistence, production database, or real booking workflow. The Week 11 explanation feature is not included in this screen.
+
+Verification run: `npm test` — 3 test files passed, 41 tests passed; `npm run typecheck` — passed; `npm run build` — passed. No tests were reported as passing before they were run.
 ```
 
 ### 4.4 Every changed file, decided
@@ -131,8 +142,12 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `app/src/App.tsx` | Replaced start/end form with contract inputs and output display | accept | Uses start plus duration, exposes the three required outputs, and keeps the data read-only. |
+| `app/src/validation.ts` | Added time and duration validation | accept | Implements the first `invalid_time` rule and produces understandable feedback. |
+| `app/src/booking.ts` | Added `checkContractAvailability` | accept | Applies the contract's rule order and half-open overlap check; existing Week 11 functions remain for their suite. |
+| `app/src/data/sampleData.ts` | Changed fictional room and bookings to A-101, B1 and B2 | accept | Matches the fixed contract data and contains no personal data. |
+| `app/src/types.ts` | Added contract booking, result, and reason-code types | accept | Makes the exact contract outputs and codes explicit. |
+| `app/src/contract.test.ts` | Added T1–T8 and malformed-input tests | accept | Exercises the contract and verifies bookings stay unchanged. |
 
 ### 4.5 Desktop and narrow screens
 
