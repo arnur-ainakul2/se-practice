@@ -109,10 +109,10 @@ Captured in `evidence/code-demo.png` after running the page and demonstrating th
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets (XLSX imported into Google Sheets and confirmed working by the student) |
+| Plan (`free` and its name) | free Google account |
+| Built-in AI used? (`no` / `yes`: what it generated) | No |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `task_due_date_checker.xlsx`; formulas documented in `expressions.md`; imported workbook screenshot: `evidence/lowcode-demo.png`. |
 
 ### 4.2 Configuration
 
@@ -120,24 +120,27 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | In the workbook, `Tasks!B7:C30` holds task names and due dates in editable cells. |
+| Rules | `Tasks!D7:D30` checks trimmed titles, the 120-character limit, date type, past dates and repeated exact title/date pairs. |
+| Outputs | The decision and error feedback appear in column D. The `Accepted Tasks` sheet displays accepted task/date pairs in the corresponding rows and leaves rejected rows blank. |
+| Sample data | Fictional examples in rows 7–13 cover tomorrow, today, yesterday, an empty title, a duplicate and a repeated title with a different date. Relative date formulas keep the cases current. |
+| Expressions | Formulas are in `task_due_date_checker.xlsx` and listed in `expressions.md`. They were recalculated before export and after reopening the XLSX; the student imported the workbook into Google Sheets and confirmed it works. |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| The Google Drive connector is disabled by the administrator in this workspace, so Codex could not import the workbook into Google Drive. | The student imported the prepared XLSX into a free Google account and captured the actual Google Sheets evidence in `evidence/lowcode-demo.png`. |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
 
+The XLSX workbook was imported into Google Sheets and the student confirmed that it works; the imported sheet is shown in `evidence/lowcode-demo.png`. The storage-failure behavior has no controlled equivalent in this spreadsheet design, so low-code T8 is `NOT RUN`. No result is simulated.
+
 ---
+
 
 ## 5. Task 4 — common test suite
 
