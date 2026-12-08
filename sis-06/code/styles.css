@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #16213a;
+  background: #f2f5fb;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.page { width: min(100% - 32px, 640px); margin: 56px auto 32px; }
+.panel { padding: clamp(24px, 6vw, 44px); background: white; border: 1px solid #e3e9f4; border-radius: 20px; box-shadow: 0 18px 55px #1d31500d; }
+.eyebrow { margin: 0 0 10px; color: #5373b5; font-size: 12px; font-weight: 750; letter-spacing: .14em; }
+h1 { margin: 0; font-size: clamp(28px, 5vw, 38px); letter-spacing: -.04em; }
+.intro { margin: 12px 0 30px; color: #62708a; line-height: 1.55; }
+form { display: grid; gap: 10px; }
+label { margin-top: 8px; font-size: 14px; font-weight: 650; }
+input { width: 100%; min-height: 46px; padding: 10px 12px; color: inherit; background: white; border: 1px solid #ccd5e5; border-radius: 9px; font: inherit; }
+input:focus { outline: 3px solid #315fbd26; border-color: #315fbd; }
+button { min-height: 48px; margin-top: 12px; color: white; background: #315fbd; border: 0; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+button:hover { background: #244d9f; }
+.feedback { min-height: 22px; margin: 4px 0 0; font-size: 14px; }
+.feedback.error { color: #b42318; }
+.feedback.success { color: #147446; }
+.task-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid #e9edf4; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; }
+h2 { margin: 0; font-size: 18px; }
+.count { padding: 4px 10px; color: #315fbd; background: #edf3ff; border-radius: 20px; font-size: 13px; font-weight: 700; }
+.task-list { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; }
+.task-list li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 14px; background: #f7f9fd; border: 1px solid #e8edf5; border-radius: 9px; overflow-wrap: anywhere; }
+.task-list time { flex: none; color: #61708b; font-size: 13px; }
+.empty-state { color: #78859a; font-size: 14px; }
+footer { padding: 16px 4px; color: #77839a; text-align: center; font-size: 12px; }
+
+@media (max-width: 420px) {
+  .page { margin-top: 20px; }
+  .task-list li { align-items: flex-start; flex-direction: column; gap: 5px; }
+}
