@@ -19,7 +19,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Code-based stack (language, framework) | JavaScript, plain HTML/CSS/ES modules and Node.js built-in HTTP server; no framework |
 | Low-code platform and plan | Google Sheets — free Google account (plan/account to confirm when built) |
 | Assistant (tool) | Codex desktop |
-| Exact model (with its version, or `not displayed`) | GPT-6 |
+| Exact model (with its version, or `not displayed`) | GPT 6.0 |
 | Environment (OS, browser, editor, runtime versions) | Windows 11 build 26300.0; Chrome; Visual Studio Code; Node.js v24.22.3; Python 3.12.10 |
 
 ---
@@ -262,36 +262,39 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Saved records are checked only as an array | correctness | Read `code/ui.js:15–36`; no runtime execution under the read-only prompt | confirmed | `readTasks()` checks only `Array.isArray`; `render()` assumes each entry has `title` and `dueDate`. Reproduce by storing `[{}]` and reloading. |
-| 2 | Read/parse failures are reported as save failures | failure handling | Read `code/ui.js:57–70`; no runtime execution under the read-only prompt | confirmed | The catch covers `readTasks()` and `JSON.parse` as well as `setItem`. Invalid stored JSON makes submission show “Could not save” before a write is attempted. |
-| 3 | Caught exceptions lose diagnostic details | maintainability | Read `code/ui.js:39–44, 57–71`; no runtime execution under the read-only prompt | confirmed | Both catch blocks omit the error object and logging, so the underlying cause is unavailable in the console. |
+| 1 | Saved records are checked only as an array | correctness | Read `code/ui.js:15–36`; no runtime execution under the read-only prompt | confirmed | `code/ui.js:15–36`: `readTasks()` checks only `Array.isArray`; `render()` assumes each entry has `title` and `dueDate`. Reproduce by storing `[{}]` and reloading. |
+| 2 | Read/parse failures are reported as save failures | failure handling | Read `code/ui.js:57–70`; no runtime execution under the read-only prompt | confirmed | `code/ui.js:57–70`: the catch covers `readTasks()` and `JSON.parse` as well as `setItem`. Invalid stored JSON makes submission show “Could not save” before a write is attempted. |
+| 3 | Caught exceptions lose diagnostic details | maintainability | Read `code/ui.js:39–44, 57–71`; no runtime execution under the read-only prompt | confirmed | `code/ui.js:39–44, 57–71`: both catch blocks omit the error object and logging, so the underlying cause is unavailable in the console. |
 | 4 | Character limit may count code units rather than visible characters | correctness | Read `code/validation.js:3–5` and `code/index.html:19`; did not try Unicode boundary inputs | plausible | JavaScript `.length` and HTML `maxlength` count UTF-16 code units; whether that violates the contract depends on what “character” means. |
-| 5 | Code README omits an app test procedure | testing | Read `code/README.md:7–16`; did not run tests | confirmed | README documents startup only, not how to repeat T1–T8. This is a documentation gap; it does not prove there are no tests elsewhere. |
+| 5 | Code README omits an app test procedure | testing | Read `code/README.md:7–16`; did not run tests | confirmed | `code/README.md:7–16` documents startup only, not how to repeat T1–T8. This is a documentation gap; it does not prove there are no tests elsewhere. |
 | 6 | Static server handles requests without checking the HTTP method | security | Read `code/server.mjs:14–35`; did not send a request | plausible | No method guard is present; verify with `POST /`. Impact is low because it serves static files and binds to loopback. |
 
 ### 6.3 The first fix
 
 **Finding:** #1
 
-**What I changed, and why:** `readTasks()` now validates each stored entry with the same title and calendar-date rules used for new input, and requires the stored title to already be trimmed. Invalid or corrupted entries are rejected before rendering, so they cannot appear as tasks or interfere with duplicate checks.
+**What I changed, and why:** `readTasks()` validates each stored entry with the same title and calendar-date rules used for new input, and requires the stored title to already be trimmed. I consolidated the array and record checks into one guard that throws the same error, keeping invalid or corrupted entries out of rendering and duplicate checks.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
 diff --git a/sis-06/code/ui.js b/sis-06/code/ui.js
-index 805f511..4960076 100644
+index 6ade15e..62578d6 100644
 --- a/sis-06/code/ui.js
 +++ b/sis-06/code/ui.js
-@@ -17,6 +17,12 @@ function readTasks() {
+@@ -16,13 +16,11 @@ function readTasks() {
+   const value = localStorage.getItem(STORAGE_KEY);
    if (!value) return [];
    const parsed = JSON.parse(value);
-   if (!Array.isArray(parsed)) throw new Error("Saved task data has an unexpected format.");
-+  const hasInvalidTask = parsed.some((task) => {
-+    if (!task || typeof task !== "object" || Array.isArray(task)) return true;
-+    const validated = validateTaskInput(task.title, task.dueDate);
-+    return !validated.ok || validated.value.title !== task.title;
-+  });
-+  if (hasInvalidTask) throw new Error("Saved task data has an unexpected format.");
+-  if (!Array.isArray(parsed)) throw new Error("Saved task data has an unexpected format.");
+-  const hasInvalidTask = parsed.some((task) => {
++  if (!Array.isArray(parsed) || parsed.some((task) => {
+     if (!task || typeof task !== "object" || Array.isArray(task)) return true;
+     const validated = validateTaskInput(task.title, task.dueDate);
+     return !validated.ok || validated.value.title !== task.title;
+-  });
+-  if (hasInvalidTask) throw new Error("Saved task data has an unexpected format.");
++  })) throw new Error("Saved task data has an unexpected format.");
    return parsed;
  }
 ```
@@ -378,10 +381,10 @@ PASS: successful write still adds and displays a valid task.
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | Fictional task titles and due dates in browser `localStorage`; the rendered task list, count and feedback; the spreadsheet formulas and fictional sample rows. |
+| Trust boundaries | User input crosses into browser JavaScript; the app reads/writes same-origin browser storage and loads static files from a localhost server; the low-code workbook is imported into the student's Google account and Google Sheets. |
+| Attack surfaces | Task title and date fields, stored JSON, DOM rendering, HTTP paths served on localhost, spreadsheet input cells/formulas, and account-level sharing controls. |
+| Likely misuse | Enter malformed or hostile text, try past dates or duplicates, alter stored JSON, import with a mismatched locale/time zone, or accidentally share the spreadsheet publicly. No real student records or credentials are part of the feature. |
 
 ### 7.2 Inspection
 
@@ -389,24 +392,26 @@ PASS: successful write still adds and displays a valid task.
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | Read validation, task rules, saved-record validation and rendering in `validation.js`, `logic.js` and `ui.js`. | ok | `validation.js:3–14` validates trimmed titles and calendar dates; `logic.js:3–12` rejects past dates and duplicates; `ui.js:15–26, 29–42` validates stored records and renders fields via text nodes. |
+| Injection or XSS | Searched for common HTML/JavaScript sinks and ran the localhost app with a script-like task title. | ok | No `innerHTML`, `eval`, `document.write` or similar sink found. `<script>alert(1)</script>` appeared literally in the task list; no JavaScript dialog opened (`ui.js:35–38, 91`). |
+| Permissions | Checked server binding, browser storage use and whether the code defines accounts or permission APIs. | ok | `server.mjs:14–35` serves static files and binds to `127.0.0.1`; task data is kept in same-origin `localStorage` (`ui.js:4, 16, 78`). The code has no account or role system. |
+| Public sharing | Checked the Google Sheets sharing dialog screenshot supplied by the student. | ok | The dialog shows “Доступ ограничен” (Restricted) and says only people with access can open the link. No public link access is enabled. |
+| Secrets | Searched project text files for credential-like strings and reviewed code imports/configuration. | ok | No credential values were found; source uses Node built-in modules and local modules. The workbook examples use fictional task data. |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | Static analysis means reading source without running it to spot unsafe patterns and data flows. | Manually reviewed `validation.js`, `logic.js`, `ui.js`, `server.mjs` and `index.html`; searched for common HTML/JavaScript injection sinks. No automated linter was run. | No confirmed injection sink found; user-controlled task text is written with `textContent`. The method-filtering concern remains only plausible and low-impact (§6.2, finding 6). |
+| DAST | Dynamic testing means running the app and supplying hostile or boundary inputs while observing its behavior. | Ran the app at `http://127.0.0.1:8000`; submitted `<script>alert(1)</script>` with a future date and a 121-character title. | The script-like title was displayed literally and opened no dialog. The 121-character title showed `Task names must be 120 characters or fewer.` and did not increase the count. These checks cover only the tested inputs. |
+| SCA | Software composition analysis checks third-party dependencies and their known vulnerabilities. | Reviewed the imports and `code/README.md`; the code uses Node built-ins and local modules and has no third-party package manifest. `npm audit` was not run because there are no npm dependencies. | No third-party dependencies to audit. |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+
+The assistant could read and edit files in the project workspace and run shell commands; Git writes required elevated permission. This task's review was read-only, and the later fixes were made only after explicit instruction. The app does not send task titles to a model: they pass through validation, local storage and `textContent`. If an AI feature is added later, task text must be treated as untrusted data rather than instructions.
 
 ---
 
@@ -414,12 +419,14 @@ PASS: successful write still adds and displays a valid task.
 
 ### 8.1 Time, in minutes
 
+These are retrospective whole-minute estimates; no timer log was kept, so adjust them if your own recollection differs.
+
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 20 | 20 |
+| Implementation | 90 | 70 |
+| Debugging | 40 | 45 |
+| Testing | 45 | 35 |
 
 ### 8.2 Comparison matrix
 
@@ -427,18 +434,20 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 8/8 | 7/8 | §5: code T1–T8 are PASS (8); low-code T1–T7 are PASS and T8 is NOT RUN because the spreadsheet has no browser-storage failure equivalent. |
+| Customization | Separate JavaScript validation, task logic and UI; rules can be changed in `validation.js` and `logic.js`. | Rules are spreadsheet formulas in `Tasks!D7:D30`; accepted rows are displayed by formulas in the `Accepted Tasks` sheet. | `code/validation.js`, `code/logic.js`, `code/ui.js`; `lowcode/expressions.md` and `lowcode/task_due_date_checker.xlsx`. |
+| Maintainability | Source is split into named modules and changes are visible as text diffs in Git; the review fixes are recorded in separate commits. | Formula rules are repeated through sheet ranges; expressions are documented separately, while the workbook is stored as a binary XLSX that does not show formula changes as readable Git diffs. | `code/` modules; commits `4d017ba` and `1c2d58f`; `lowcode/expressions.md` and `.xlsx` export. |
+| Security controls | Input is validated, task text is rendered with `textContent`, and the server binds to `127.0.0.1`; browser storage is same-origin and has no account controls. | Input/date/duplicate rules are formulas; the student's sharing dialog screenshot shows “Доступ ограничен,” so only granted users can open the sheet. | §7.2 and §7.3; `code/ui.js`, `code/server.mjs`; supplied Google Sheets sharing screenshot. |
+| Portability / versioning | Runs with Node.js and a browser using files in `code/`; source and fixes are tracked in Git with commit history. | Exported XLSX can be imported into Google Sheets, but formulas and locale/date behavior depend on spreadsheet compatibility/settings; version history is in the account and the binary export is less reviewable in Git. | `code/README.md`, `code/`; `lowcode/README.md`, `lowcode/task_due_date_checker.xlsx`, §4.3. |
+| Cost | No paid service or third-party package is required; Node.js and a browser run it locally. | Built and tested with a free Google account; no paid plan or built-in AI used. | `code/README.md`, no third-party package manifest; §4.1 records `free Google account` and built-in AI `No`. |
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+
+I would select the code-based version for this feature. It passed all eight common cases, including T8, which checks the required storage-write failure behavior; the Google Sheets version passed seven and could not run that case. The code keeps validation, task rules and display in separate files, and its fixes are recorded as Git commits. The spreadsheet is a useful portable demonstration, but its formula rules and account-level sharing settings are less directly reviewable as source changes.
 
 ---
 
@@ -448,19 +457,21 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | Findings 1 and 2 were confirmed and fixed. Findings 3 (caught exceptions are not retained for diagnostics) and 5 (the code README has no procedure for repeating T1–T8) remain confirmed maintenance/documentation gaps. |
+| Fixes | Finding 1: `readTasks()` validates saved entries before rendering. Finding 2: loading/parsing errors and write errors now produce distinct messages. Both fixes are documented with diffs and re-tests in §6.3–§6.4 and separate commits. |
+| Remaining limitations | Low-code T8 is NOT RUN because Google Sheets has no equivalent to this app's browser-storage write failure. The code has no automated test command documented in its README; timing figures in §8 are retrospective estimates. |
+| Residual security risks | Code tasks are stored in same-origin `localStorage`, which is not encrypted and has no account or access-control layer. The local server is for loopback use. The Google Sheet is restricted to explicitly granted users, but its owner can change sharing settings. |
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
+
+The selected code-based version passed all eight cases in §5, including the storage-write failure case T8, so no code-based test is marked FAIL. I consider it ready for this local, single-user demonstration, with conditions: document how to repeat the tests and retain useful exception details to address confirmed findings 5 and 3. It is not a shared or production task service; its browser storage has no account-based protection.
 
 ---
 
@@ -474,7 +485,12 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 <!-- Write your reflection below this line -->
 
+Codex helped me put together the code version, prepare the spreadsheet, and organize the report. It was useful when I needed a second look at the browser storage behavior. The code review pointed me to saved data and error handling, but I learned not to accept every finding as a real bug. Finding 1 was confirmed: malformed saved data could be treated as a task, and the fix stopped that. Finding 2 was also confirmed because a read error could be shown as a save error. I did not reproduce findings 4 and 6, about emoji length and HTTP methods. I cannot call them wrong, but they are still unverified and may not affect this small app.
+
+I checked the task cases myself: the code version passed T1–T8, and the sheet passed T1–T7; T8 did not apply to the sheet. I also tried a script-like title and a title over 120 characters, and checked the sheet's restricted sharing setting. These checks helped me choose the code version because I could review its files and test the storage failure. The spreadsheet was a useful second version, though its formulas are harder for me to track.
+
 **Next improvement:**
+Add instructions to the README for running T1–T8 again.
 
 ---
 
@@ -486,25 +502,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Codex desktop, 2026-12-08 (date of the code-based implementation commit `829a0e9` and low-code commit `3be2cf7`; exact chat date was not separately logged) |
+| Exact model | GPT-6 |
+| Prompt (summary) | I chose the Task Due Date Checker and its rules (non-empty title, date today or later, and no exact title/date duplicate), then asked Codex to begin SIS-06 and prepare the code-based files and low-code workbook. |
+| Output I used | `code/validation.js`, `code/logic.js`, `code/ui.js`, `code/index.html`, `code/server.mjs`, `code/README.md`, and the formula-based `lowcode/task_due_date_checker.xlsx`. |
+| Problems I found in it | In the first Google Sheets run, the sheet treated 2026-12-05 as today even though my local date was 2026-12-06. I used 2026-12-06 as today in the final recorded T1–T7 results. The code review later found the separate issues in Exchange 2. |
+| Changes I made | I chose the feature rules, imported the XLSX into Google Sheets, and checked the implementations against T1–T8. After the review, I explicitly authorized the two fixes documented in §6.3–§6.4. |
+| Verification sources | Code-based demo at `127.0.0.1:8000`; §5 T1–T8 (8/8 PASS in code, T1–T7 PASS and T8 NOT RUN in low-code); `evidence/code-demo.png` and `evidence/lowcode-demo.png`. |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Codex desktop, read-only review; 2026-12-08 is the date of the related finding-fix commits (`4d017ba`, `1c2d58f`); the exact review chat date was not separately logged. |
+| Exact model | GPT-6 (same model recorded in §1) |
+| Prompt (summary) | Read-only review of `sis-06/code` across correctness, security, maintainability, testing and failure handling. The prompt prohibited file changes and write commands, and requested at least five findings with status, file/line evidence, verification steps and impact. |
+| Output I used | Six candidate findings in §6.1–§6.2. Findings 1 and 2 were confirmed and fixed; findings 3 and 5 remain confirmed gaps; findings 4 and 6 remain plausible. |
+| Problems I found in it | The review did not run the app or tests, so its conclusions initially came from source inspection only. I did not reproduce findings 4 (emoji length counting) or 6 (missing HTTP-method check), so they remain unverified, not proven defects. |
+| Changes I made | At my request, finding 1 was fixed by validating saved records in `readTasks()`, and finding 2 by separating load/parse errors from write errors. Diffs and re-tests are in §6.3–§6.4; commits are `4d017ba` and `1c2d58f`. |
+| Verification sources | Read `code/ui.js`, `validation.js`, `logic.js`, `server.mjs`; in-memory DOM/localStorage re-tests in §6.3–§6.4; T8 storage-failure behavior and localhost hostile/boundary input checks in §7.3. |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
