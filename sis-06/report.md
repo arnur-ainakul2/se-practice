@@ -1,8 +1,8 @@
 # SIS #06 — Report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Ainakul Arnur
+**Group:** Monday 16:00
+**Date:** 12/06/2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,14 +13,14 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Application (name, and what it does in one line) | |
-| The feature (one line) | |
+| Application (name, and what it does in one line) | Task Due Date Checker — keeps a small personal task list with checked due dates |
+| The feature (one line) | Add a task only when its title is valid, its due date is today or later, and the exact title/date pair is not already present |
 | Starting version (`new`, or the commit hash of the unchanged starting version) | `73a244e` (`sis-06: starting version, unchanged`) |
-| Code-based stack (language, framework) | |
-| Low-code platform and plan | |
-| Assistant (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Environment (OS, browser, editor, runtime versions) | |
+| Code-based stack (language, framework) | JavaScript, plain HTML/CSS/ES modules and Node.js built-in HTTP server; no framework |
+| Low-code platform and plan | Google Sheets — free Google account (plan/account to confirm when built) |
+| Assistant (tool) | Codex desktop |
+| Exact model (with its version, or `not displayed`) | GPT-6 |
+| Environment (OS, browser, editor, runtime versions) | Windows 11 build 26300.0; Chrome; Visual Studio Code; Node.js v24.22.3; Python 3.12.10 |
 
 ---
 
@@ -28,8 +28,9 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 ### 2.1 User, problem, feature and scope
 
-<!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
-     and what is out of scope. Write below this line -->
+The intended user is someone who needs a simple list of study or personal tasks and wants to see when each task is due. The problem is that a task list can accept incomplete entries, deadlines that have already passed, or the same task twice, leaving the list confusing. Task Due Date Checker lets the user enter a task name and a due date, then gives a clear result. A task name must contain non-space characters. The due date must be a valid calendar date that is today or later. A second task with the same name and date is treated as a duplicate. Accepted tasks are shown in a list and saved in the browser for this code version; if saving fails, the interface reports an error instead of claiming success.
+
+The scope is limited to one user's small list on one browser and device. It includes checking the input, applying the date and duplicate rules, showing the result, and preserving accepted tasks in local browser storage. The low-code version will reproduce the same input, decision and visible result using the agreed free Google Sheets setup, once its available features are confirmed. The example tasks and dates are fictional. The feature does not include accounts, sharing, reminders, recurring tasks, collaboration, cloud synchronization, task editing, deletion, prioritization, or a production database. It does not prove that a task was completed; it only records a title and due date.
 
 ### 2.2 Acceptance criteria
 
@@ -38,30 +39,30 @@ and one `failure`.
 
 | ID | Observable criterion | Kind | How I check it |
 | --- | --- | --- | --- |
-| AC1 | | | |
-| AC2 | | | |
-| AC3 | | | |
-| AC4 | | | |
+| AC1 | A task with a non-empty title and a due date of today or later is accepted, appears in the task list, and increases the task count by one. | normal | Run T1 and T2 in both versions; check the result, list and count. |
+| AC2 | An empty or whitespace-only title is rejected with a title-required message; no task is added and the count stays unchanged. | invalid input | Run T4 and T5 in both versions; check the message, list and count. |
+| AC3 | A due date before today is rejected with a past-date message; no task is added and the count stays unchanged. | invalid input | Run T3 in both versions; check the message, list and count. |
+| AC4 | Submitting the same trimmed title and due date twice is rejected the second time as a duplicate; only one matching task remains. | invalid input | Run T6 in both versions; check the duplicate message and task list. |
+| AC5 | If browser storage rejects a valid task write, the code version shows a storage error, does not show success, and does not add the task. | failure | Run T8 in the code version with the simulated storage write failure; check the error, list and count. Low-code equivalent: not available; T8 is NOT RUN. |
 
 ### 2.3 Feature contract
 
 | Part | Specification |
 | --- | --- |
-| Inputs (types, allowed ranges) | |
-| Outputs | |
-| Rules | |
-| Error feedback | |
+| Inputs (types, allowed ranges) | `title`: text, 1–120 non-whitespace characters after trimming. `dueDate`: valid calendar date in `YYYY-MM-DD`, today or later. |
+| Outputs | Accepted: task title and due date appear in the list and task count increases. Rejected: a clear reason is displayed and the list stays unchanged. Storage failure: error feedback and no success claim. |
+| Rules | Trim title whitespace; reject an empty title or more than 120 characters; reject malformed dates and dates before local today; reject only an exact match of the trimmed title and date; allow different capitalization or a different date; append valid new tasks without changing existing entries. |
+| Error feedback | Explain that a title is required, the date is invalid or in the past, the task/date pair already exists, or browser storage could not save the task. |
 
 Example data, at least three rows:
 
 | # | Input | Expected result |
 | --- | --- | --- |
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | title `Prepare lab`; due date tomorrow | Accepted; listed with the entered date |
+| 2 | title `Submit worksheet`; due date today | Accepted; listed with today's date |
+| 3 | title `Old task`; due date yesterday | Rejected with a past-date message; list unchanged |
 
 ---
-
 ## 3. Task 2 — code-based implementation
 
 ### 3.1 Structure
@@ -70,21 +71,23 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validation.js` | Trims and validates title and date format |
+| Core logic | `code/logic.js` | Rejects past dates and exact title/date duplicates; returns the updated list for accepted tasks |
+| User-facing output | `code/ui.js`, `code/index.html` | Shows feedback and renders accepted tasks; saves them in browser storage |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+cd sis-06/code
+node server.mjs
+```
 ```
 
 ### 3.3 Demonstration
 
-<!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+Captured in `evidence/code-demo.png` after running the page and demonstrating the feature.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -93,11 +96,12 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | prompt | I asked Codex to start the SIS-06 project after choosing a task due-date checker. | To begin a code-based implementation for the selected feature. |
+| 2 | decision | I selected a task name, due date, past-date rejection and duplicate checking as the feature rules. | These rules define the small feature to compare in both versions. |
+| 3 | prompt | I asked Codex to make the files for the code-based version, then ran the app and checked its task input behavior. | To build the browser version and verify it against the feature rules before capturing the demonstration. |
 
 ---
+
 
 ## 4. Task 3 — low-code implementation
 
