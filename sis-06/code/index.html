@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A small task list that checks due dates and duplicate tasks." />
+    <title>Task Due Date Checker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="panel" aria-labelledby="page-title">
+        <p class="eyebrow">STUDY TASKS</p>
+        <h1 id="page-title">Task Due Date Checker</h1>
+        <p class="intro">Add a task with a due date of today or later. Exact duplicates are not allowed.</p>
+
+        <form id="task-form" novalidate>
+          <label for="title">Task name</label>
+          <input id="title" name="title" type="text" maxlength="120" placeholder="e.g. Prepare lab" autocomplete="off" />
+
+          <label for="due-date">Due date</label>
+          <input id="due-date" name="dueDate" type="date" />
+
+          <button type="submit">Add task</button>
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="task-section" aria-labelledby="tasks-title">
+          <div class="list-heading">
+            <h2 id="tasks-title">Tasks</h2>
+            <span id="task-count" class="count">0</span>
+          </div>
+          <ul id="task-list" class="task-list"></ul>
+          <p id="empty-state" class="empty-state">No tasks yet. Add one above.</p>
+        </section>
+      </section>
+      <footer>Tasks are saved in this browser on this device.</footer>
+    </main>
+    <script type="module" src="ui.js"></script>
+  </body>
+</html>
