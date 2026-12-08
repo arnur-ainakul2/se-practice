@@ -167,18 +167,91 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 How you made sure the assistant made no automatic changes, and what it was given:
 
-<!-- Write below this line -->
+I used this chat in read-only mode for the review: AI read the listed source files and did not run the app or tests or modify code. The report was filled in after the review, separately, at the student's request.
 
 What you sent, exactly:
 
 ```text
-(paste here)
+Perform a read-only review of the code-based version of the project in the folder sis-06/code. You may not modify, create or delete any files, apply any fixes, or run any command that writes anything. Only read files.
+
+Context: Task Due Date Checker. A task is added only if its title is non-empty after trimming and no longer than 120 characters, the due date is a valid calendar date that is today or later, and the exact title+date pair does not already exist. If writing to browser storage fails, the app must show an error, must not show a success message, and must not add the task.
+
+Review five areas: correctness, security, maintainability, testing and failure handling. Find at least five possible findings. For each one give:
+- a short description and its area;
+- status: confirmed, plausible or unsupported;
+- the exact file and line numbers (only lines you actually read; if you are not sure of a line number, say so);
+- why it may be a problem;
+- how to verify or reproduce it;
+- the possible impact.
+
+Do not present assumptions as confirmed defects and do not invent findings. If fewer than five findings are confirmed, mark the rest plausible or unsupported. If an area has no findings, say so explicitly. At the end, list the files you read.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+## Read-only review
+
+**Scope:** I inspected the listed files only. I did not run the app or tests, and I made no project file changes.
+
+1. **Saved task records are not validated beyond checking that the top-level value is an array.**  
+   **Area:** Correctness  
+   **Status:** Confirmed by code inspection  
+   **Evidence:** `code/ui.js:15–20, 25–36`  
+   **Why it may be a problem:** A valid JSON array with malformed entries, such as `[{}]`, passes `readTasks()`. `render()` then displays missing task fields and counts the malformed entry.  
+   **How to verify:** Put `[{}]` under the app’s storage key in browser storage, then reload the app.  
+   **Possible impact:** Corrupted or manually altered saved data can appear as a task and interfere with duplicate checks.
+
+2. **The 120-character limit counts JavaScript UTF-16 code units, not necessarily visible characters.**  
+   **Area:** Correctness  
+   **Status:** Plausible; “character” could mean code units in this specification  
+   **Evidence:** `code/validation.js:3–5`; `code/index.html:19`  
+   **Why it may be a problem:** Some symbols, such as many emoji, use two UTF-16 code units. A title containing 61 such symbols has a `.length` of 122 and may be rejected despite having fewer than 120 visible symbols.  
+   **How to verify:** Try a title with 61 emoji and compare the observed limit with the intended meaning of “120 characters.”  
+   **Possible impact:** The limit may not match what users understand as a character count.
+
+3. **The submit handler can report a save error when it failed before attempting to save.**  
+   **Area:** Failure handling  
+   **Status:** Confirmed by code inspection  
+   **Evidence:** `code/ui.js:57–70`  
+   **Why it may be a problem:** The same `try` block includes reading and parsing existing data, adding the task, writing it, and rendering. Any thrown error in those steps produces “Could not save the task.”  
+   **How to verify:** Store invalid JSON under the app’s storage key and submit a valid task. `JSON.parse` fails before `setItem`, but the save-error message is shown.  
+   **Possible impact:** The message can mislead users about what failed and make troubleshooting harder.
+
+4. **Storage errors are caught without retaining diagnostic details.**  
+   **Area:** Maintainability  
+   **Status:** Confirmed by code inspection  
+   **Evidence:** `code/ui.js:39–44, 57–71`  
+   **Why it may be a problem:** The `catch` blocks do not capture or log the exception, so the cause is not available in the console.  
+   **How to verify:** Trigger a storage or parsing error and inspect the console; the catch blocks provide no diagnostic output.  
+   **Possible impact:** Future debugging may take longer because different failures produce only generic messages.
+
+5. **The code README does not document how to run the common test cases.**  
+   **Area:** Testing  
+   **Status:** Confirmed as a documentation gap  
+   **Evidence:** `code/README.md:7–16`  
+   **Why it may be a problem:** It explains how to start the app, but not how to run or record the T1–T8 checks.  
+   **How to verify:** Follow the README; it has launch instructions but no test procedure or test command.  
+   **Possible impact:** Another developer may not know how to repeat the expected checks. This does not establish that the project has no tests outside `code/`.
+
+6. **The local server does not reject unsupported HTTP methods.**  
+   **Area:** Security  
+   **Status:** Plausible; low impact for this loopback-only static app  
+   **Evidence:** `code/server.mjs:14–34, 35`  
+   **Why it may be a problem:** The request handler does not check `request.method`, so requests such as `POST /` are handled like requests for a static file.  
+   **How to verify:** Send a `POST /` request and check whether the server returns the page instead of `405 Method Not Allowed`.  
+   **Possible impact:** Unexpected method handling could complicate future extensions. The server binds to `127.0.0.1`, and I found no state-changing HTTP route.
+
+**Other security observation:** I found no confirmed XSS issue in the reviewed files. Task values are rendered with `textContent` in `code/ui.js:29–31, 75`, and the server includes a path containment check and `X-Content-Type-Options: nosniff` in `code/server.mjs:24–31`.
+
+**Files read:**
+
+- `sis-06/code/validation.js`
+- `sis-06/code/logic.js`
+- `sis-06/code/ui.js`
+- `sis-06/code/server.mjs`
+- `sis-06/code/index.html`
+- `sis-06/code/README.md`
 ```
 
 ### 6.2 The findings, investigated
@@ -189,28 +262,46 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Saved records are checked only as an array | correctness | Read `code/ui.js:15–36`; no runtime execution under the read-only prompt | confirmed | `readTasks()` checks only `Array.isArray`; `render()` assumes each entry has `title` and `dueDate`. Reproduce by storing `[{}]` and reloading. |
+| 2 | Read/parse failures are reported as save failures | failure handling | Read `code/ui.js:57–70`; no runtime execution under the read-only prompt | confirmed | The catch covers `readTasks()` and `JSON.parse` as well as `setItem`. Invalid stored JSON makes submission show “Could not save” before a write is attempted. |
+| 3 | Caught exceptions lose diagnostic details | maintainability | Read `code/ui.js:39–44, 57–71`; no runtime execution under the read-only prompt | confirmed | Both catch blocks omit the error object and logging, so the underlying cause is unavailable in the console. |
+| 4 | Character limit may count code units rather than visible characters | correctness | Read `code/validation.js:3–5` and `code/index.html:19`; did not try Unicode boundary inputs | plausible | JavaScript `.length` and HTML `maxlength` count UTF-16 code units; whether that violates the contract depends on what “character” means. |
+| 5 | Code README omits an app test procedure | testing | Read `code/README.md:7–16`; did not run tests | confirmed | README documents startup only, not how to repeat T1–T8. This is a documentation gap; it does not prove there are no tests elsewhere. |
+| 6 | Static server handles requests without checking the HTTP method | security | Read `code/server.mjs:14–35`; did not send a request | plausible | No method guard is present; verify with `POST /`. Impact is low because it serves static files and binds to loopback. |
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #1
 
-**What I changed, and why:**
+**What I changed, and why:** `readTasks()` now validates each stored entry with the same title and calendar-date rules used for new input, and requires the stored title to already be trimmed. Invalid or corrupted entries are rejected before rendering, so they cannot appear as tasks or interfere with duplicate checks.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/ui.js b/sis-06/code/ui.js
+index 805f511..4960076 100644
+--- a/sis-06/code/ui.js
++++ b/sis-06/code/ui.js
+@@ -17,6 +17,12 @@ function readTasks() {
+   if (!value) return [];
+   const parsed = JSON.parse(value);
+   if (!Array.isArray(parsed)) throw new Error("Saved task data has an unexpected format.");
++  const hasInvalidTask = parsed.some((task) => {
++    if (!task || typeof task !== "object" || Array.isArray(task)) return true;
++    const validated = validateTaskInput(task.title, task.dueDate);
++    return !validated.ok || validated.value.title !== task.title;
++  });
++  if (hasInvalidTask) throw new Error("Saved task data has an unexpected format.");
+   return parsed;
+ }
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+In-memory Node DOM/localStorage harness:
+PASS: malformed saved record is rejected; no row rendered or counted.
+PASS: valid saved task still renders and is counted.
 ```
 
 ### 6.4 The second fix

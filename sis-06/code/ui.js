@@ -17,6 +17,12 @@ function readTasks() {
   if (!value) return [];
   const parsed = JSON.parse(value);
   if (!Array.isArray(parsed)) throw new Error("Saved task data has an unexpected format.");
+  const hasInvalidTask = parsed.some((task) => {
+    if (!task || typeof task !== "object" || Array.isArray(task)) return true;
+    const validated = validateTaskInput(task.title, task.dueDate);
+    return !validated.ok || validated.value.title !== task.title;
+  });
+  if (hasInvalidTask) throw new Error("Saved task data has an unexpected format.");
   return parsed;
 }
 
