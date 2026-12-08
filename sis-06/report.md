@@ -150,14 +150,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | | |
-| T2 | | | | | | | |
-| T3 | | | | | | | |
-| T4 | | | | | | | |
-| T5 | | | | | | | |
-| T6 | | | | | | | |
-| T7 | | | | | | | |
-| T8 | | | | | | | |
+| T1 | normal | title = `Prepare lab`; due date = tomorrow | Task is accepted and shown with the entered title and date | Student confirms the valid task is accepted and displayed | PASS | `Prepare lab`, 2026-12-07 — `Task added` | PASS |
+| T2 | boundary | title = `Submit worksheet`; due date = today | Task is accepted and shown with today's date | Student confirms a task due today is accepted and displayed | PASS | `Submit worksheet`, 2026-12-06 — `Task added` | PASS |
+| T3 | boundary | title = `Old task`; due date = yesterday | Task is rejected with a past-date explanation; list is unchanged | Student confirms yesterday's date is rejected and the list stays unchanged | PASS | `Old task`, 2026-12-05 — `The due date cannot be in the past` | PASS |
+| T4 | invalid | title is empty; due date = tomorrow | Task is rejected with a title-required message | Student confirms an empty title is rejected with a title-required message | PASS | Empty title, 2026-12-07 — `Enter a task name` | PASS |
+| T5 | invalid | title contains only spaces; due date = tomorrow | Task is rejected with a title-required message | Student confirms a whitespace-only title is rejected with a title-required message | PASS | Whitespace-only title, 2026-12-07 — `Enter a task name` | PASS |
+| T6 | repeated | Submit `Prepare lab` with tomorrow's date twice | Second submission is rejected as a duplicate; only one task remains | Student confirms the second exact title/date pair is rejected as a duplicate | PASS | Second `Prepare lab`, 2026-12-07 — `That task with this due date already exists` | PASS |
+| T7 | normal | Add `Read chapter` due tomorrow and again due in two days | Both tasks are accepted because their title/date pairs differ | Student confirms both same-title tasks with different due dates are accepted | PASS | `Read chapter`, 2026-12-07 and 2026-12-09 — both `Task added` | PASS |
+| T8 | error | Valid title and date while browser storage is unavailable | An error is shown and no success is reported | `Could not save the task. Browser storage may be unavailable.`; no success message shown | PASS | No equivalent browser-storage failure test in Google Sheets | NOT RUN |
 
 ---
 
