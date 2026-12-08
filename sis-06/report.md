@@ -306,20 +306,68 @@ PASS: valid saved task still renders and is counted.
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #2
 
-**What I changed, and why:**
+**What I changed, and why:** I separated reading/parsing saved tasks from writing new tasks. Read failures now display `Could not load saved tasks`, while only a failed `localStorage.setItem` displays `Could not save the task`. This prevents the UI from saying saving failed when no write was attempted and preserves the T8 storage-write failure response.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/ui.js b/sis-06/code/ui.js
+index 4960076..6ade15e 100644
+--- a/sis-06/code/ui.js
++++ b/sis-06/code/ui.js
+@@ -60,21 +60,31 @@ form.addEventListener("submit", (event) => {
+     return;
+   }
+ 
++  let tasks;
++  try {
++    tasks = readTasks();
++  } catch {
++    showFeedback("Could not load saved tasks. Browser storage may be unavailable.", "error");
++    return;
++  }
++
++  const result = addTask(tasks, validated.value, localToday());
++  if (!result.ok) {
++    showFeedback(result.message, "error");
++    return;
++  }
++
+   try {
+-    const tasks = readTasks();
+-    const result = addTask(tasks, validated.value, localToday());
+-    if (!result.ok) {
+-      showFeedback(result.message, "error");
+-      return;
+-    }
+     localStorage.setItem(STORAGE_KEY, JSON.stringify(result.tasks));
+-    render(result.tasks);
+-    form.reset();
+-    dateInput.min = localToday();
+-    showFeedback(result.message, "success");
+   } catch {
+     showFeedback("Could not save the task. Browser storage may be unavailable.", "error");
++    return;
+   }
++
++  render(result.tasks);
++  form.reset();
++  dateInput.min = localToday();
++  showFeedback(result.message, "success");
+ });
+ 
+ function showFeedback(message, kind) {
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+In-memory Node DOM/localStorage harness:
+PASS: malformed stored JSON reports a load error; setItem is not called.
+PASS: storage write failure shows the save error, no success, and no task is added.
+PASS: successful write still adds and displays a valid task.
 ```
 
 ---

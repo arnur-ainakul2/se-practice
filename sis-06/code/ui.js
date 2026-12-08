@@ -60,21 +60,31 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  let tasks;
   try {
-    const tasks = readTasks();
-    const result = addTask(tasks, validated.value, localToday());
-    if (!result.ok) {
-      showFeedback(result.message, "error");
-      return;
-    }
+    tasks = readTasks();
+  } catch {
+    showFeedback("Could not load saved tasks. Browser storage may be unavailable.", "error");
+    return;
+  }
+
+  const result = addTask(tasks, validated.value, localToday());
+  if (!result.ok) {
+    showFeedback(result.message, "error");
+    return;
+  }
+
+  try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(result.tasks));
-    render(result.tasks);
-    form.reset();
-    dateInput.min = localToday();
-    showFeedback(result.message, "success");
   } catch {
     showFeedback("Could not save the task. Browser storage may be unavailable.", "error");
+    return;
   }
+
+  render(result.tasks);
+  form.reset();
+  dateInput.min = localToday();
+  showFeedback(result.message, "success");
 });
 
 function showFeedback(message, kind) {
