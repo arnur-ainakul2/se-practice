@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+
+actor Visitor
+
+rectangle "Visitor browser" {
+  component "index.html\nOne-page structure" as Page
+  component "Header\nNavigation + language controls" as Header
+  component "Main sections\nIntroduction, education, skills,\nSpine, interests, goals, contact" as Sections
+  component "Footer\nPrivacy statement" as Footer
+  component "styles.css\nResponsive layout" as Styles
+  component "app.js\nLanguage switching" as App
+  component "translations.js\nkk / ru / en dictionaries" as Texts
+  database "localStorage\nselected language only" as Storage
+  artifact "Spine logo" as Logo
+  artifact "Student photo\npending" as Photo
+}
+
+Visitor --> Page
+Page --> Header
+Page --> Sections
+Page --> Footer
+Page --> Styles
+Page --> App
+App --> Texts : reads selected language
+App --> Storage : remembers language only
+Sections --> Logo
+Sections --> Photo
+@enduml

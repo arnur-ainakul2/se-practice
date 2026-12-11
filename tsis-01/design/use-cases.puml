@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+
+actor "Employer / recruiter" as Employer
+actor "Other visitor" as Visitor
+
+rectangle "One-page personal portfolio" {
+  usecase "Read introduction\nand education" as UC1
+  usecase "Review skills\nand learning" as UC2
+  usecase "Explore Spine\nproject" as UC3
+  usecase "Navigate sections" as UC4
+  usecase "Switch language" as UC5
+  usecase "Open professional\nemail link" as UC6
+  usecase "Read privacy\nstatement" as UC7
+}
+
+Employer --> UC1
+Employer --> UC2
+Employer --> UC3
+Employer --> UC6
+Visitor --> UC4
+Visitor --> UC5
+Visitor --> UC7
+@enduml

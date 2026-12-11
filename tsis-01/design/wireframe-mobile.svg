@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1485" viewBox="0 0 390 1485" role="img" aria-labelledby="title desc">
+  <title id="title">Mobile low-fidelity portfolio wireframe</title>
+  <desc id="desc">One-page mobile portfolio with a compact menu and language controls, then vertically stacked education, skills, Spine project, interests, career goals, contact and privacy sections.</desc>
+  <style>
+    text { font: 13px Arial, sans-serif; fill: #17231e; }
+    .page { fill: #f7f8f5; stroke: #53675c; stroke-width: 2; }
+    .box { fill: #fff; stroke: #53675c; stroke-width: 2; }
+    .accent { fill: #e7eee9; stroke: #53675c; stroke-width: 2; }
+    .label { font-weight: bold; font-size: 16px; }
+    .title { font-weight: bold; font-size: 22px; }
+  </style>
+  <rect x="8" y="8" width="374" height="1468" rx="17" class="page"/>
+  <text x="24" y="36">MOBILE WIREFRAME · 390 px</text>
+  <rect x="22" y="52" width="346" height="78" rx="9" class="box"/>
+  <text x="38" y="82" class="label">Information Systems</text>
+  <text x="38" y="111">Menu</text>
+  <rect x="240" y="91" width="110" height="30" rx="6" class="accent"/>
+  <text x="252" y="111">EN · KK · RU</text>
+
+  <rect x="22" y="146" width="346" height="210" rx="9" class="accent"/>
+  <text x="40" y="176">INTRODUCTION</text>
+  <text x="40" y="214" class="title">Flutter / Mobile</text>
+  <text x="40" y="242" class="title">Development</text>
+  <text x="40" y="272">KBTU · Year 3</text>
+  <text x="40" y="297">Information Systems</text>
+  <rect x="40" y="312" width="102" height="34" rx="6" class="box"/>
+  <text x="53" y="334">Photo slot</text>
+  <rect x="190" y="312" width="145" height="34" rx="6" class="box"/>
+  <text x="208" y="334">Contact button</text>
+
+  <rect x="22" y="370" width="346" height="116" rx="9" class="box"/>
+  <text x="40" y="400" class="label">EDUCATION</text>
+  <text x="40" y="431">KBTU · Information Systems · Year 3</text>
+  <text x="40" y="461">125 ENT SCHOOL</text>
+  <rect x="22" y="500" width="346" height="132" rx="9" class="box"/>
+  <text x="40" y="530" class="label">SKILLS AND LEARNING</text>
+  <text x="40" y="561">Flutter / Dart · provider</text>
+  <text x="40" y="590">Repositories · HTTP · tests</text>
+  <text x="40" y="618">Evidence from Spine</text>
+
+  <rect x="22" y="646" width="346" height="260" rx="9" class="box"/>
+  <text x="40" y="677" class="label">PROJECT · SPINE</text>
+  <rect x="40" y="696" width="82" height="72" rx="7" class="accent"/>
+  <text x="53" y="738">Logo</text>
+  <text x="139" y="720">Personal Reading Shelf</text>
+  <text x="139" y="747">Flutter · solo · v1.0.0</text>
+  <text x="40" y="794">Explore · book detail · shelf CRUD</text>
+  <text x="40" y="822">ShelfRow · stats · auth gate</text>
+  <text x="40" y="850">Cached snapshots · fake mode</text>
+  <text x="40" y="881">62 offline tests* · details link</text>
+
+  <rect x="22" y="920" width="346" height="108" rx="9" class="box"/>
+  <text x="40" y="950" class="label">INTERESTS</text>
+  <text x="40" y="984">Sports · nature · chess · music · learning</text>
+  <rect x="22" y="1042" width="346" height="108" rx="9" class="box"/>
+  <text x="40" y="1072" class="label">CAREER GOALS</text>
+  <text x="40" y="1106">Flutter internship · master's study</text>
+
+  <rect x="22" y="1164" width="346" height="230" rx="9" class="accent"/>
+  <text x="40" y="1197" class="label">CONTACT</text>
+  <text x="40" y="1228">Professional email · to be confirmed</text>
+  <text x="40" y="1270" class="label">PRIVACY</text>
+  <text x="40" y="1302">No phone or home address</text>
+  <text x="40" y="1332">No visitor-data collection</text>
+  <text x="22" y="1440">Footer · stacked sections</text>
+</svg>

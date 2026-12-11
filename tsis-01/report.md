@@ -105,8 +105,8 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
-| CP2 Design | | | | |
+| CP1 Requirements | 2026-12-11 | 0e9eb2e | Asked whether user goals meant the student's goals or visitors' goals; clarified that they mean the visitors' goals. | Added §2 requirements and §3 content inventory, privacy classification, risk assessment and contact plan. |
+| CP2 Design | 2026-12-11 | pending | Confirmed the student created the Spine logo and approved its use. | Added the sitemap, desktop and mobile wireframes, editable use-case and component diagrams, architecture and multilingual plan, design trade-offs, and component/licence inventory. |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
@@ -130,7 +130,7 @@ have not been written yet; `pending` means the student must still supply or conf
 | Learning portfolio: Flutter / mobile development | planned | planned | planned | Learning status and skills supplied by the student. | Student's own description; no third-party text or code copied into the site. |
 | Spine project: v1.0.0 personal reading shelf app | planned | planned | planned | Product and technical details supplied by the student; the student is the sole developer. Project uses Open Library and restful-api.dev APIs. | Student-authored project description; reuse of the Lab 2 core is permitted by the course condition. Verify project evidence and third-party asset terms before launch; do not copy credentials into the portfolio. |
 | Spine feature summary and technical highlights | planned | planned | planned | Student reports that v1.0.0 works against real APIs and includes Explore, book detail, shelf CRUD and validation, stats, ShelfRow join, auth gate, settings, cached snapshots, fake mode, provider/ChangeNotifier, repository interfaces, HTTP/fake implementations, and 62 offline tests. | Claims are student-provided and must be checked against the project and release before publication; future ideas and uncompleted checks are not presented as shipped features. |
-| Spine project logo | planned | planned | planned | Image supplied by the student in this conversation. | Rights holder and origin not yet confirmed; use only after confirming the student created it or has permission. Provide localized alternative text. |
+| Spine project logo | planned | planned | planned | Image created by the student and supplied in this conversation. | Student is the creator and approved publication in the portfolio. Provide localized alternative text. |
 | Interests and hobbies: sports, nature, learning, chess and music | planned | planned | planned | Supplied by the student. | Student-approved personal description; no third-party material. |
 | Future plans: Flutter internship and master's study | planned | planned | planned | Supplied by the student. | Student-approved statement of plans, not a claim of an existing job or admission. |
 | Professional contact email | pending | pending | pending | Address to be supplied by the student. | Publish only after the student confirms the exact professional address. |
@@ -175,29 +175,37 @@ A professional email address is the planned contact method. The student has not 
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+Personal portfolio (one page)
+├── Introduction / hero
+├── Education (KBTU, Information Systems, year 3; 125 ENT SCHOOL)
+├── Skills and learning (Flutter / mobile development)
+├── Project: Spine
+├── Interests and activities
+├── Career goals (Flutter internship and master's study)
+├── Contact (professional email, once confirmed)
+└── Privacy note (footer)
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | wireframe-desktop.svg |
+| Mobile | wireframe-mobile.svg |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case | use-cases.puml |
+| Structure | component | components.puml |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | One static page with a header, introduction, education, skills and learning, Spine project, interests, career goals, contact, and footer. |
+| Navigation | Anchor links in the page header lead to each main section. |
+| Language switching | English is the first-visit default for the employer audience. JavaScript translation dictionaries for kk, ru and en update the current page in place; a language change updates the html lang attribute and preserves the current section and URL hash. |
+| Storage | Static hosting with no server database and no visitor profile data. localStorage stores only the visitor's selected language. |
 
 ### 4.4 Design decisions
 
@@ -205,8 +213,8 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Use one page with section links for the portfolio; the student chose it for a modern feel and a clear goal. | Separate pages for each topic. | The page guides employers from reviewing the candidate's fit to the professional email contact. Anchor links allow direct jumps, and vertical scrolling works naturally on phones; the trade-off is a longer page, managed with section navigation. |
+| 2 | Keep one HTML structure and store text in three language dictionaries; use English on the first visit and remember the visitor's later choice. | Make a separate copy of the page for each language. | This matches the employer audience and preserves the current section, but some visitors will need to switch from English; a translation layer adds JavaScript and all strings need review. |
 
 ### 4.5 Reused components
 
@@ -215,7 +223,8 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| Spine logo | Project card. | Created by the student, who approved its use in the portfolio. |
+| none | No external template, CSS framework, icon pack, font or library is planned; use custom CSS and system fonts. Recheck this inventory after the Bolt prototype. | No third-party software component licence applies at this design stage. |
 
 ---
 
