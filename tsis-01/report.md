@@ -106,8 +106,8 @@ is optional: a question you asked me, and the answer, if any.
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-11 | 0e9eb2e | Asked whether user goals meant the student's goals or visitors' goals; clarified that they mean the visitors' goals. | Added §2 requirements and §3 content inventory, privacy classification, risk assessment and contact plan. |
-| CP2 Design | 2026-12-11 | pending | Confirmed the student created the Spine logo and approved its use. | Added the sitemap, desktop and mobile wireframes, editable use-case and component diagrams, architecture and multilingual plan, design trade-offs, and component/licence inventory. |
-| CP3 Prototype | | | | |
+| CP2 Design | 2026-12-11 | d92ea37 | Confirmed the student created the Spine logo and approved its use. | Added the sitemap, desktop and mobile wireframes, editable use-case and component diagrams, architecture and multilingual plan, design trade-offs, and component/licence inventory. |
+| CP3 Prototype | 2026-12-11 | c627da2 | The exact initial Bolt prompt was already recorded in §5.1. | Committed the first usable Bolt output unchanged in `site/`; recorded its commit hash and preserved the initial prompt. |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 ---
@@ -232,12 +232,60 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** `c627da2`
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build the first version of my personal portfolio website from these requirements and the attached low-fidelity desktop and mobile wireframes.
+
+TECHNICAL CHOICE
+Use plain semantic HTML, CSS and vanilla JavaScript. Do not use React, a build step, paid services, external templates, CSS frameworks, icon packs, external fonts or unnecessary libraries. The finished source must be easy to host as static files on InfinityFree.
+
+PURPOSE AND STRUCTURE
+The audience is employers and recruiters looking for a Flutter/mobile development intern. Use one page with anchor navigation and this section order:
+1. Introduction
+2. Education
+3. Skills and learning
+4. Spine project
+5. Interests
+6. Career goals
+7. Contact
+8. Privacy statement
+
+Follow the attached wireframes for section structure. On desktop, use a clear header with navigation and language controls. On mobile, use a compact menu and stack the sections vertically. Avoid horizontal page scrolling. Anchor navigation should scroll smoothly, while respecting the visitor’s reduced-motion setting.
+
+LANGUAGES
+Provide complete Kazakh, Russian and English versions of all visible text, including navigation, buttons, metadata and the privacy statement. English is the default on first visit. Keep one HTML structure and put translations in clearly separated JavaScript dictionaries. When a visitor changes language:
+- update the displayed text and the page’s lang attribute;
+- keep the visitor in the same section without reloading the page;
+- remember only the selected language in localStorage.
+
+PERSONAL FACTS — USE ONLY THESE
+- I study Information Systems at KBTU and am in my third year.
+- My previous school was 125 ENT SCHOOL.
+- I am learning Flutter and mobile development.
+- My interests are sports, spending time in nature, learning, chess and music.
+- My future plans are a Flutter/mobile development internship and master's study.
+- I have no achievements to list yet.
+Do not invent my public name, grades, achievements, job experience or other personal facts. Until I provide a public name, use a neutral role label rather than inventing one.
+
+SPINE PROJECT
+Spine — Personal Reading Shelf is my solo Flutter project. Version 1.0.0 is complete; the described features work with real APIs.
+It includes Open Library search with a 400 ms debounce and 20-book server pagination; book details enriched from works/{key}.json; a personal shelf with create/edit/delete, reading statuses, pages, ratings and notes using restful-api.dev; input validation; reading statistics; and a ShelfRow model that joins saved shelf data with fresh catalogue data to calculate progress and pages remaining.
+The app uses provider and ChangeNotifier, repository interfaces, HTTP and fake implementations, secure local token storage, a 401 login gate, cached snapshots, and a fake-data mode.
+I report 62 offline tests, a clean flutter analyze result, a clean layer check and a signed v1.0.0 APK. Do not add other metrics or claims.
+State limitations accurately: authentication is a demo and there is no real backend account or cross-device sync; offline support shows saved snapshots rather than supporting all actions offline; large shelves may be slow because joining data can require many requests; Open Library metadata can be incomplete; testing has been on an emulator, not a real phone.
+
+ASSETS AND PRIVACY
+If I attach the Spine logo, use it only in the Spine project section and do not redraw it. Otherwise, leave a logo placeholder. I have not provided my portrait, so do not create or use a fake portrait; leave a neutral photo slot that I can replace later.
+I will add my professional email later. Do not invent an address or create a fake contact form. Do not publish a student ID, phone number, home address, grades, identity documents, passwords, tokens or demo credentials.
+The privacy statement should say that the site shows selected professional information, does not collect visitor profile data, and stores only the selected language in the browser.
+
+QUALITY AND FILES
+Use accessible semantic markup, keyboard-operable navigation, meaningful alt text for real images, and readable text contrast. Update the page language when the visitor switches language. Keep the source small and maintainable.
+Create the complete initial project files, including index.html, styles.css, the JavaScript translation data and switcher, README.md and AGENTS.md. README.md should explain how to run and deploy the static site. AGENTS.md should describe scope, commands, conventions and acceptance criteria.
+Do not fabricate test results, external permissions or licences. Do not make follow-up changes after generating this first version; I need to preserve the exact initial output.
 ```
 
 ### 5.2 Clean-up of the generated code
@@ -329,7 +377,6 @@ The tool, what it checked, and its real output or score.
 | | | |
 
 ```text
-(paste here)
 ```
 
 ### 7.4 Manual user test
@@ -372,7 +419,6 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
 ```
 
 ### 8.3 Suggestions and decisions
