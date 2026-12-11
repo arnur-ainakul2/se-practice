@@ -8,8 +8,7 @@ including anything an AI tool produced. Every claim on your website is yours.
 | --- | --- | --- | --- |
 | Bolt.new | Free tokens; exact model not displayed | First website version | `site/`, `report.md`, `ai-evidence.md` |
 | Codex | GPT-6, version not displayed | Requirements planning, design drafts, report and prompt support | `report.md`, `design/`, `ai-evidence.md` |
-| | | | |
-| | | | |
+| Codex | GPT-6, version not displayed | Translations (Task 5), where needed; student reviewed the wording | `site/translation.js`, `report.md` §6.1, `ai-evidence.md` |
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** yes
 
@@ -17,7 +16,7 @@ including anything an AI tool produced. Every claim on your website is yours.
 
 **No student ID, home address, phone number, grades or documents are published:** yes
 
-**I have permission for every photo or detail about another person on the site:** no
+**I have permission for every photo or detail about another person on the site:** yes
 
 **I reviewed every translation myself; automated translation only assisted:** yes
 

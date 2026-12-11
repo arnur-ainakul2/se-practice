@@ -430,7 +430,7 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | FAIL / pending deployment | Local development uses HTTP at `localhost`; no public HTTPS deployment exists yet. |
+| HTTPS | PASS — student-confirmed | The student opened the published site over HTTPS in Chrome. Screenshot: `evidence/launch-desktop.png`; deployed-site checks are recorded in T-12. |
 | Input validation | N/A | The portfolio has no form or user input fields. |
 | Secret handling | PASS | Source scan found no passwords, tokens, API keys or private identifiers; the static site requires no secrets. |
 | Authentication (`none`, or the threat model) | none | Public portfolio content only; no private content or account feature. |
@@ -592,11 +592,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | `https://arnur-portfolio.freedev.app` |
-| Final commit | `217417e` — CP5 launch report and evidence commit; the deployed site source is `9d5ebd8`. |
-| Release tag | |
+| Final commit | `2aa0486` — tagged release commit (`tsis-01-release`); the deployed site source is `9d5ebd8`. |
+| Release tag | `tsis-01-release` |
 | Launch date | 2026-12-11 |
 | Hosting limitations | Free InfinityFree hosting and subdomain; provider-specific limits have not been evaluated. |
-| Known limitations | The portfolio has no form. The student reports that all public navigation paths, language versions, assets and the mobile layout work; screenshots are saved for each language, the Spine section and a mobile view. There is no separate screenshot for every navigation path. The release tag is still pending. |
+| Known limitations | The portfolio has no form. The student reports that all public navigation paths, language versions, assets and the mobile layout work; screenshots are saved for each language, the Spine section and a mobile view. There is no separate screenshot for every navigation path. Provider-specific limits of the free hosting have not been evaluated. |
 
 ### 9.2 Checks on the deployed site
 
@@ -616,7 +616,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L14 | The release tag `tsis-01-release` must be created after the final CP5 commit; it is not created yet. |
+| None | No FAIL or ERROR checks are being kept. |
 
 ---
 
@@ -641,4 +641,4 @@ I tested the site myself. I switched between Russian and Kazakh, including at th
 
 I used Bolt to generate the first version from my detailed prompt, and Codex for the agentic code review. The decisions were mine. I supplied the facts about myself and Spine, and I told the tools not to add achievements or metrics I don't have. I didn't accept the review's suggestions blindly: I accepted four (one after a correction) and rejected further image optimization, because the images weigh about 160 KB, far below the 2 MB limit. I confirmed the browser checks myself, and the report states what was not verified.
 
-I still need to create the release tag. I haven't yet evaluated the free hosting's limits. Testing was done only in Chrome, with no cross-browser testing, and I never opened the email link in a mail client. Next, I would check the site in Safari and Firefox, run the public URL through the W3C validator, and add a link to GitHub or a résumé. Once I have real achievements, certificates or a public Spine demo, I will add them to the portfolio.
+I haven't yet evaluated the free hosting's limits. Testing was done only in Chrome, with no cross-browser testing, and I never opened the email link in a mail client. Next, I would check the site in Safari and Firefox, run the public URL through the W3C validator, and add a link to GitHub or a résumé. Once I have real achievements, certificates or a public Spine demo, I will add them to the portfolio.
