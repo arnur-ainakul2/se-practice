@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portfolio of an Information Systems student at KBTU learning Flutter and mobile development." />
+    <title>Information Systems student · Flutter / mobile development</title>
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#introduction" aria-label="Information Systems student — home">
+          <span class="brand-mark" aria-hidden="true">IS</span>
+          <span class="brand-copy">
+            <strong data-i18n="brandRole">Information Systems student</strong>
+            <span data-i18n="brandSchool">KBTU · Year 3</span>
+          </span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n-aria-label="menuOpenLabel">
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span data-i18n="menu">Menu</span>
+        </button>
+
+        <nav class="site-nav" id="site-nav" aria-label="Primary navigation" data-i18n-aria-label="primaryNavigation">
+          <a href="#introduction" data-i18n="navIntroduction">Introduction</a>
+          <a href="#education" data-i18n="navEducation">Education</a>
+          <a href="#skills" data-i18n="navSkills">Skills</a>
+          <a href="#spine" data-i18n="navSpine">Spine</a>
+          <a href="#interests" data-i18n="navInterests">Interests</a>
+          <a href="#goals" data-i18n="navGoals">Goals</a>
+          <a href="#contact" data-i18n="navContact">Contact</a>
+        </nav>
+
+        <div class="language-switcher" role="group" aria-label="Language selection" data-i18n-aria-label="languageSelection">
+          <button type="button" data-lang="en" aria-pressed="true" data-i18n-title="englishLanguage">EN</button>
+          <button type="button" data-lang="kk" aria-pressed="false" data-i18n-title="kazakhLanguage">KK</button>
+          <button type="button" data-lang="ru" aria-pressed="false" data-i18n-title="russianLanguage">RU</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero section-accent" id="introduction" aria-labelledby="intro-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="introEyebrow">Introduction</p>
+            <h1 id="intro-title" data-i18n="introTitle">Flutter / mobile development</h1>
+            <p class="hero-lead" data-i18n="introLead">Information Systems student at KBTU, currently in my third year.</p>
+            <p class="hero-text" data-i18n="introText">I am learning Flutter and mobile development, with Spine as my solo project for putting that learning into practice.</p>
+            <a class="button button-dark" href="#contact" data-i18n="contactButton">Contact</a>
+          </div>
+          <figure class="portrait-slot">
+            <div class="portrait-frame" aria-hidden="true"><span></span></div>
+            <figcaption data-i18n="portraitPlaceholder">Portrait placeholder</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="container content-grid">
+        <section class="card" id="education" aria-labelledby="education-title">
+          <p class="section-number">01</p>
+          <h2 id="education-title" data-i18n="educationTitle">Education</h2>
+          <div class="timeline-item">
+            <p class="item-kicker">KBTU</p>
+            <h3 data-i18n="educationCurrent">Information Systems · Year 3</h3>
+          </div>
+          <div class="timeline-item">
+            <p class="item-kicker">125 ENT SCHOOL</p>
+            <h3 data-i18n="educationPrevious">Previous school</h3>
+          </div>
+        </section>
+
+        <section class="card" id="skills" aria-labelledby="skills-title">
+          <p class="section-number">02</p>
+          <h2 id="skills-title" data-i18n="skillsTitle">Skills and learning</h2>
+          <p class="section-intro" data-i18n="skillsIntro">Current learning is focused on building clear, testable mobile applications with Flutter.</p>
+          <ul class="tag-list" aria-label="Skills and learning list" data-i18n-aria-label="skillsListLabel">
+            <li>Flutter / Dart</li>
+            <li>provider + ChangeNotifier</li>
+            <li data-i18n="skillRepositories">Repository interfaces</li>
+            <li>HTTP + fake implementations</li>
+            <li data-i18n="skillTesting">Testing and layer checks</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="project-section" id="spine" aria-labelledby="spine-title">
+        <div class="container">
+          <div class="project-heading">
+            <div>
+              <p class="section-number">03</p>
+              <p class="eyebrow" data-i18n="projectEyebrow">Solo project</p>
+              <h2 id="spine-title">Spine <span>—</span> <span data-i18n="spineName">Personal Reading Shelf</span></h2>
+            </div>
+            <span class="version-badge" data-i18n="versionBadge">Version 1.0.0 · complete</span>
+          </div>
+
+          <div class="project-layout">
+            <figure class="spine-logo-card">
+              <img src="/image.png" alt="Spine — Personal Reading Shelf logo" data-i18n-alt="spineLogoAlt" />
+              <figcaption data-i18n="logoCaption">Provided project logo</figcaption>
+            </figure>
+            <div class="project-summary">
+              <p class="project-lead" data-i18n="spineLead">A solo Flutter project with features working through real APIs.</p>
+              <div class="project-columns">
+                <div>
+                  <h3 data-i18n="projectFeaturesTitle">Features</h3>
+                  <ul class="check-list">
+                    <li data-i18n="featureCatalogue">Open Library search with a 400 ms debounce and 20-book server pagination</li>
+                    <li data-i18n="featureDetails">Book details enriched from works/{key}.json</li>
+                    <li data-i18n="featureShelf">Personal shelf create, edit and delete with reading statuses, pages, ratings and notes</li>
+                    <li data-i18n="featureStats">Reading statistics and a ShelfRow model for progress and pages remaining</li>
+                    <li data-i18n="featureValidation">Input validation using restful-api.dev</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 data-i18n="projectApproachTitle">Approach</h3>
+                  <ul class="check-list">
+                    <li data-i18n="approachState">provider and ChangeNotifier</li>
+                    <li data-i18n="approachRepositories">Repository interfaces</li>
+                    <li data-i18n="approachData">HTTP and fake implementations</li>
+                    <li data-i18n="approachStorage">Secure local token storage</li>
+                    <li data-i18n="approachModes">401 login gate, cached snapshots and fake-data mode</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="project-proof">
+                <p data-i18n="proofLine">62 offline tests · clean flutter analyze · clean layer check · signed v1.0.0 APK</p>
+                <p class="muted" data-i18n="noAchievements">No achievements to list yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <details class="limitations">
+            <summary data-i18n="limitationsTitle">Known limitations</summary>
+            <ul class="limitation-list">
+              <li data-i18n="limitationAuth">Authentication is a demo; there is no real backend account or cross-device sync.</li>
+              <li data-i18n="limitationOffline">Offline support shows saved snapshots rather than supporting all actions offline.</li>
+              <li data-i18n="limitationShelf">Large shelves may be slow because joining data can require many requests.</li>
+              <li data-i18n="limitationMetadata">Open Library metadata can be incomplete.</li>
+              <li data-i18n="limitationTesting">Testing has been on an emulator, not a real phone.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <div class="container content-grid lower-grid">
+        <section class="card" id="interests" aria-labelledby="interests-title">
+          <p class="section-number">04</p>
+          <h2 id="interests-title" data-i18n="interestsTitle">Interests</h2>
+          <p class="section-intro" data-i18n="interestsText">Sports, spending time in nature, learning, chess and music.</p>
+          <ul class="interest-list">
+            <li data-i18n="interestSports">Sports</li>
+            <li data-i18n="interestNature">Nature</li>
+            <li data-i18n="interestLearning">Learning</li>
+            <li data-i18n="interestChess">Chess</li>
+            <li data-i18n="interestMusic">Music</li>
+          </ul>
+        </section>
+
+        <section class="card" id="goals" aria-labelledby="goals-title">
+          <p class="section-number">05</p>
+          <h2 id="goals-title" data-i18n="goalsTitle">Career goals</h2>
+          <p class="section-intro" data-i18n="goalsText">My next goals are a Flutter / mobile development internship and master's study.</p>
+          <div class="goal-list">
+            <p><span>01</span><strong data-i18n="goalInternship">Flutter / mobile development internship</strong></p>
+            <p><span>02</span><strong data-i18n="goalMasters">Master's study</strong></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="contact-section section-accent" id="contact" aria-labelledby="contact-title">
+        <div class="container contact-layout">
+          <div>
+            <p class="section-number">06</p>
+            <h2 id="contact-title" data-i18n="contactTitle">Contact</h2>
+            <p class="contact-lead" data-i18n="contactLead">My professional email will be added later.</p>
+          </div>
+          <p class="contact-note" data-i18n="contactNote">No contact form is published until a professional address is ready.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="privacy">
+      <div class="container footer-layout">
+        <div>
+          <p class="section-number">07</p>
+          <h2 data-i18n="privacyTitle">Privacy statement</h2>
+        </div>
+        <p data-i18n="privacyText">This site shows selected professional information. It does not collect visitor profile data and stores only the selected language in the browser.</p>
+        <p class="footer-meta"><span data-i18n="footerRole">Information Systems student · KBTU · Year 3</span><span>© <span id="current-year"></span></span></p>
+      </div>
+    </footer>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
