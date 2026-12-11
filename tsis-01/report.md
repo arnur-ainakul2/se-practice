@@ -133,8 +133,8 @@ have not been written yet; `pending` means the student must still supply or conf
 | Spine project logo | planned | planned | planned | Image created by the student and supplied in this conversation. | Student is the creator and approved publication in the portfolio. Provide localized alternative text. |
 | Interests and hobbies: sports, nature, learning, chess and music | planned | planned | planned | Supplied by the student. | Student-approved personal description; no third-party material. |
 | Future plans: Flutter internship and master's study | planned | planned | planned | Supplied by the student. | Student-approved statement of plans, not a claim of an existing job or admission. |
-| Professional contact email | pending | pending | pending | Address to be supplied by the student. | Publish only after the student confirms the exact professional address. |
-| Student portrait | n/a | n/a | n/a | Student wants a photo; image file and its source are not yet supplied. | Publish only after the student provides and confirms the image is theirs and approved for publication. |
+| Professional contact email | planned | planned | planned | Student confirmed `arnur_word@mail.ru` as the professional contact address. | Student supplied and approved this address for publication as the portfolio contact method. |
+| Student portrait | planned | planned | planned | Portrait image supplied by the student on 2026-12-11. | Student supplied the image and asked to include it in the portfolio; use it only in the introduction with localized alt text. |
 | Short privacy statement | planned | planned | planned | Draft based on the assignment privacy constraints; student to review. | Original project text; student review required before launch. |
 
 ### 3.2 Personal details
@@ -147,16 +147,16 @@ have not been written yet; `pending` means the student must still supply or conf
 | Previous school affiliation | public | Student explicitly approved including it. |
 | Flutter learning and Spine project | public | Student provided detailed project and release information; distinguish completed v1.0.0 features from future ideas and verify claims before publishing. |
 | Interests and future study/career plans | public | Student provided these for the portfolio. |
-| Professional email address | public | The student wants a work email contact; the exact address must be supplied and confirmed before launch. |
+| Professional email address | public | Student confirmed `arnur_word@mail.ru` for professional contact. |
 | Student ID, home address, phone number, grades and identity documents | omitted | The assignment prohibits publishing these sensitive details. |
 | Personal achievements | omitted | The student reported no achievements to include; do not invent any. |
-| Student portrait | public | The student wants a photo; the image must be supplied and confirmed before launch. |
+| Student portrait | public | The student supplied this photo and asked to include it in the portfolio. |
 
 ### 3.3 Privacy and ethical risks
 
 | Risk | What could go wrong on my site | What I did about it |
 | --- | --- | --- |
-| Oversharing | A portfolio could expose contact or identity details beyond what employers need. | Limit it to student-approved professional information; omit student ID, address, phone, grades and documents. Add the professional email only after the student confirms it. |
+| Oversharing | A portfolio could expose contact or identity details beyond what employers need. | Limit it to student-approved professional information; omit student ID, home address, phone, grades and documents. The published contact route is the student-approved professional email. |
 | Copyright | A reused portrait, logo, book cover, icon or text could be published without permission. | Use the student's own approved portrait and original descriptions; do not include third-party images, logos or covers unless their reuse terms are checked. |
 | False claims | Generated copy could overstate achievements, skills or project completion. | The student supplied the facts; describe Spine as an ongoing learning project and omit achievements because none were provided. The student must check all final copy. |
 | Bias in generated text | Generated descriptions or translations could introduce stereotypes or change the student's meaning. | Keep descriptions grounded in the student's own words and have the student review all three language versions before launch. |
@@ -166,7 +166,7 @@ have not been written yet; `pending` means the student must still supply or conf
 
 <!-- The method, and why it exposes no unnecessary personal data. Write below this line -->
 
-A professional email address is the planned contact method. The student has not supplied the exact address yet, so it will be added only after they confirm it. This gives employers a direct contact route without publishing a phone number or home address. The site will not collect visitor information through a form.
+The contact section links to `arnur_word@mail.ru`, which the student supplied and approved for professional inquiries. This gives employers a direct contact route without publishing a phone number or home address. The site does not collect visitor information through a form.
 
 ---
 
@@ -182,7 +182,7 @@ Personal portfolio (one page)
 ├── Project: Spine
 ├── Interests and activities
 ├── Career goals (Flutter internship and master's study)
-├── Contact (professional email, once confirmed)
+├── Contact (student-approved professional email)
 └── Privacy note (footer)
 ```
 
@@ -295,11 +295,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | Removed the now-unused pending-email contact strings, contact-note styles, and portrait-placeholder drawing rules. |
+| Placeholder text | Removed the “email will be added later” and “portrait placeholder” text; added the confirmed professional email and student-supplied portrait with localized alt text. A local link check also found and removed the default Bolt social preview image URLs. |
+| Fabricated claims | No fabricated personal achievements or experience found in the generated content; the “no achievements yet” statement matches the student's supplied facts. |
+| Exposed secrets | No passwords, tokens, API keys or private identifiers found during the source scan. |
+| Unnecessary packages | No unnecessary package found; Vite remains the only dependency because it creates the static `dist` build. Renamed the starter package from `vite-starter` to `personal-portfolio`. |
 
 ---
 
@@ -312,23 +312,27 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Nav link: Education (`navEducation`) | navigation | Білім | Образование | Education |
+| Nav link: Contact (`navContact`) | navigation | Байланыс | Контакты | Contact |
+| Mobile menu button (`menu`) | button | Мәзір | Меню | Menu |
+| Hero call-to-action (`contactButton`) | button | Байланысу | Связаться | Contact |
+| Input validation feature (`featureValidation`)* | validation | Оқу барысы мен бет санын енгізуді клиент жағында өзара тексеру | Клиентская перекрёстная проверка прогресса чтения и количества страниц | Client-side cross-field validation for reading progress and page counts |
+| Page title (`metaTitle`) | metadata | Ақпараттық жүйелер студенті · Flutter / мобильді әзірлеу | Студент информационных систем · Flutter / мобильная разработка | Information Systems student · Flutter / mobile development |
+| Meta description (`metaDescription`) | metadata | Flutter мен мобильді әзірлеуді үйреніп жүрген KBTU ақпараттық жүйелер студентінің портфолиосы. | Портфолио студента информационных систем KBTU, изучающего Flutter и мобильную разработку. | Portfolio of an Information Systems student at KBTU learning Flutter and mobile development. |
+| Hero heading (`introTitle`) | content | Flutter / мобильді әзірлеу | Flutter / мобильная разработка | Flutter / mobile development |
+| Career goal (`goalInternship`) | content | Flutter / мобильді әзірлеу тағылымдамасы | Стажировка по Flutter / мобильной разработке | Flutter / mobile development internship |
+| Privacy statement (`privacyText`) | content | Бұл сайт таңдалған кәсіби ақпаратты көрсетеді. Ол келушінің профильдік деректерін жинамайды және браузерде тек таңдалған тілді сақтайды. | Этот сайт показывает выбранную профессиональную информацию. Он не собирает профильные данные посетителей и хранит в браузере только выбранный язык. | This site shows selected professional information. It does not collect visitor profile data and stores only the selected language in the browser. |
+
+* The site has no form or input fields, so it has no real validation messages. This row describes the validation feature in the Spine project.
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | I read the three dictionaries in `translation.js`. The previous source audit confirmed EN, KK and RU had the same 73 keys. The §8 review corrections added translated strings, so that count must be rerun before it is reported as current. I also checked terminology consistency (for example, “Education” = Білім / Образование and “Contact” = Байланыс / Контакты) and confirmed that metadata is translated. Some technical terms are intentionally kept in English in Kazakh text (debounce, snapshot, fake-data, backend). |
+| How the switch keeps the visitor on the same page | This is a one-page site. The EN / KK / RU buttons are in the sticky header and remain available while scrolling. `main.js` records the current section, including the privacy footer at page bottom, replaces all `data-i18n` text without reloading, and scrolls back to that section with `scrollIntoView`. The selected language is saved in `localStorage` (`portfolio-language`) and restored on the next visit. The footer correction is implemented but needs a repeat test. |
+| `lang` attribute per language | The static HTML starts with `<html lang="en">`. `updateLanguage()` sets `document.documentElement.lang` to `kk`, `ru` or `en` whenever the visitor switches languages. |
+| UTF-8 and Kazakh letters checked on the deployed site | On 2026-12-11, the student visually checked Russian and Kazakh text in Bolt's site preview; both rendered correctly. `<meta charset="UTF-8" />` is in `index.html`. The natural Kazakh copy contains ә, ғ, қ, ң, ө, ұ, ү and і; `һ` is not used in the current page text. After uploading `dist` to InfinityFree, repeat the language and encoding check there, including the sample `ә ғ қ ң ө ұ ү һ і`, and record the public URL. |
 
 ---
 
@@ -340,12 +344,12 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | US-01 | T-10 | PASS — the introduction and education content are present in the page. |
+| AC-02 | US-02 | T-10 | PASS — the skills and Spine project sections describe the supplied project and demonstrated technologies. |
+| AC-03 | US-03 | T-02, T-03 | PASS — language keys match; the student confirmed RU and KK text changes in the preview. |
+| AC-04 | US-04 | T-01 | PASS — every in-page navigation link points to an existing section ID. |
+| AC-05 | US-05 | T-05 | PASS — the approved email is displayed and uses a `mailto:` target. |
+| AC-06 | US-06 | T-04 | PASS in the student's narrow-screen preview check: they report no horizontal overflow. |
 
 ### 7.2 Executed tests
 
@@ -355,18 +359,21 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | Extract fragment links and compare them to element IDs. | Every navigation fragment resolves to a section. | All fragment links resolve. | PASS | Node source audit, local workspace |
+| T-02 | language switching | Compare EN, KK and RU dictionary key sets. | Same translation keys in each language. | 75 keys per language; key sets match. | PASS | Node source audit after review corrections, local workspace, 2026-12-11 |
+| T-03 | language switching | Check all HTML translation references; switch language in preview. | No missing strings; translated labels change. | All 72 referenced keys exist in every dictionary; student switched to KK and RU at the footer and reports that the footer stayed in place. | PASS | Node source audit; `evidence/language-footer-kk-20261211.png`, `language-footer-ru-20261211.png`; student's local browser check, 2026-12-11 |
+| T-04 | responsive layout | Inspect the mobile preview at narrow width and check horizontal overflow. | Content and controls fit without horizontal scrolling. | Student reports no horizontal overflow; supplied phone-width screenshot shows the stacked layout. | PASS | `evidence/preview-mobile-ru.png`; student preview check, 2026-12-11 |
+| T-05 | links | Check the contact link and target. | Email is visible and opens the approved address. | Screenshot shows `arnur_word@mail.ru`; source target is `mailto:arnur_word@mail.ru`. Link was not opened in a mail client. | PASS | `evidence/preview-contact-en.png` + source audit |
+| T-06 | forms | Inspect the contact page for form fields. | No fake form or unnecessary visitor data collection. | No form or input elements exist; contact uses an email link. | PASS | Node source audit, local workspace |
+| T-07 | accessibility | Inspect landmarks, headings and image alternatives; test keyboard Tab. | Semantic landmarks and image alternatives exist; keyboard focus reaches links. | Source includes semantic landmarks and alt text; student reports Tab focuses links. Visible focus styling was not separately recorded. | PASS | Node source audit + student keyboard check, 2026-12-11 |
+| T-08 | browser compatibility | Open the local site in a browser. | Page loads and renders. | Student reports `http://localhost:5173/` opens; screenshots show rendered desktop and mobile content. Only one browser was checked; no cross-browser matrix was run. | PASS | Student's local browser, 2026-12-11; preview screenshots in `evidence/` |
+| T-09 | error handling | Check image sources and alternatives; inspect for forms. | Existing images load; broken-image text remains meaningful; failed-form path is absent when no form exists. | Both local images exist and have alt text; there is no form. A broken-image scenario was not simulated. | PASS | Node source audit, local workspace |
+| T-10 | content / acceptance | Inspect introduction, education, skills and Spine sections. | Required supplied facts and project evidence are present without invented awards. | Sections and student-provided facts are present; no achievements are claimed. | PASS | Source review and `evidence/preview-education-en.png`, `preview-spine-kk.png`, `preview-spine-ru.png` |
+| T-11 | security | Scan source for credential patterns and inspect storage/contact behavior. | No secrets; only selected language stored; no visitor form or authentication. | Source scan found no passwords, tokens, API keys or private identifiers; `localStorage` stores language only; no form or authentication exists. | PASS | Node/rg source audit, local workspace |
+| T-12 | deployed-site checks | Open public HTTPS URL and check page/assets. | Public HTTPS page and assets load. | No public InfinityFree URL or deployment is available yet. | FAIL — not deployed | Not run; no public URL |
+| T-13 | production build | Run `npm run build` after the review corrections. | Vite creates production files without errors. | Build completed; 5 modules transformed; `dist/index.html` 10.93 kB, CSS 11.24 kB, JS 14.49 kB (gzip: 3.05 kB, 3.16 kB and 6.40 kB respectively). | PASS | Vite 5.4.21, local workspace, 2026-12-11 |
+| T-14 | responsive layout / usability | A third-year Information Systems classmate reviewed the mobile header and the updated monogram. | The `IS` monogram is legible, centered and balanced with the header text. | Initial feedback found it too small. Increased its font size from `.7rem` to `1.05rem`, set `line-height: 1`, and reduced letter spacing to `.02em`. The student and classmate reviewed the updated mobile screenshot and confirmed it now looks balanced. | PASS after correction | Initial and follow-up screenshots: `evidence/peer-header-feedback.png`, `evidence/peer-header-feedback-fixed.png` |
+| T-15 | review corrections / language switching / accessibility | After the code review fixes, switch language at the footer, inspect the translated Spine skills/features, and open/close the mobile menu. | The footer stays in view; translated copy is present; the menu's accessible label matches its open state. | Student reports all four corrections work in the local browser. The KK and RU footer remain visible in the supplied screenshots; KK and RU Spine screenshots show the translated skill and corrected validation description. The menu label/state check was manually confirmed by the student; no separate menu screenshot was supplied. | PASS — student-confirmed | `evidence/language-footer-kk-20261211.png`, `language-footer-ru-20261211.png`, `review-translations-spine-kk-20261211.png`, `review-translations-spine-ru-20261211.png`; student confirmation in chat, 2026-12-11 |
 
 ### 7.3 Automated checks
 
@@ -374,9 +381,41 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Vite production build (`npm run build`) | Bundled HTML, CSS, JavaScript and public assets after the review corrections. | PASS — Vite 5.4.21; 5 modules transformed; `dist/index.html` 10.93 kB, CSS 11.24 kB, JS 14.49 kB (gzip: 3.05 kB, 3.16 kB and 6.40 kB respectively). |
+| Custom Node translation audit | EN/KK/RU key parity and HTML translation references after the review corrections. | PASS — 75 keys per language with matching sets; 72 distinct HTML translation references, none missing. The earlier source audit separately checked internal fragments, landmarks, image alternatives and local image files. |
+| Custom Node link checker | Internal fragment targets, local `src` files, mailto target and external URLs in HTML. | PASS — 9 fragment links resolve, 1 mailto target is present, 3 local source files exist, no embedded external URLs or broken links. The first run found two default Bolt social preview URLs; they were removed, then the check passed. |
+| Lighthouse 13.5.0 | Local development page `http://localhost:5173/#introduction`; audit timestamp 2026-12-11 20:24 local. | Baseline scores: Performance 100, Accessibility 96, Best Practices 96, SEO 92. Metrics: FCP 0.5 s, LCP 0.7 s, Speed Index 0.5 s, TBT 0 ms, CLS 0. Lighthouse used axe-core 4.13.0 for accessibility audits. Findings: muted text contrast 3.9:1 (expected 4.5:1); brand link's explicit accessible name excluded visible text; favicon request returned 404; dev-server JavaScript was unminified; image optimization estimated 146 KiB savings; Lighthouse treated the dev-server robots.txt response as invalid. |
+| Lighthouse re-run after fixes | Re-ran the audit on the updated local page after changing contrast, accessible name, favicon and robots.txt. | PASS — screenshot shows 100 in all four categories: Performance, Accessibility, Best Practices and SEO. Saved as `evidence/lighthouse-rerun-100-20261211.png`. Detailed metric values were not included in the supplied screenshot. |
+| W3C Validator | Not run. | No validator result collected; the W3C service cannot fetch a private `localhost` URL. |
+| axe-core 4.13.0 DevTools scan | Automatic, guided and manual accessibility issues on `http://localhost:5173/#introduction`. | PASS — total issues 0: automatic 0, guided 0, manual 0; critical, serious, moderate and minor each 0. Screenshot: `evidence/axe-local-20261211.png`. |
 
 ```text
+> npm run build
+> personal-portfolio@0.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 5 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 10.93 kB │ gzip: 3.05 kB
+dist/assets/index-qPVqootO.css  11.24 kB │ gzip: 3.16 kB
+dist/assets/index-CBg1hLQ7.js   14.49 kB │ gzip: 6.40 kB
+✓ built in 280ms
+
+Custom Node source audit:
+translation keys: 75 per language; matching: yes
+HTML translation references: 72; missing: none
+internal navigation fragments: all resolve
+portrait and logo assets: present
+
+Custom Node link checker:
+internal fragment links: 9; all resolve: true
+mailto targets: 1
+local src files: 3; all exist: true
+external URLs embedded in HTML: 0
+issues: none
 ```
 
 ### 7.4 Manual user test
@@ -385,18 +424,18 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A third-year Information Systems classmate | Reviewed the mobile page header and its brand mark. | The `IS` monogram looked too small and did not feel balanced with “Information Systems student.” | Increased the letters to `1.05rem`, explicitly centered them with `line-height: 1`, and reduced letter spacing. The updated mobile header was reviewed in the browser and accepted by the student and classmate. |
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | FAIL / pending deployment | Local development uses HTTP at `localhost`; no public HTTPS deployment exists yet. |
+| Input validation | N/A | The portfolio has no form or user input fields. |
+| Secret handling | PASS | Source scan found no passwords, tokens, API keys or private identifiers; the static site requires no secrets. |
+| Authentication (`none`, or the threat model) | none | Public portfolio content only; no private content or account feature. |
+| Graceful failure | Partial | Failed-form handling is not applicable because there is no form. Images have meaningful alt text; broken-image behavior was not simulated. |
+| Backup of source files | PASS after CP4 commit | The first Bolt output remains preserved in its own commit, and this CP4 commit records the reviewed source, assets and evidence. |
 
 ---
 
@@ -408,10 +447,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | I supplied FR-01–FR-09, acceptance criteria AC-01–AC-06 and the review checklist for security/privacy, accessibility, responsive behavior, maintainability, and claim/report consistency. The review prompt in §8.2 names these criteria. |
+| Repository map | I explained that the repository contains several course projects, set the review scope to `tsis-01/`, and provided the project tree. I identified `report.md` as the requirements and evidence report, and `site/` as the portfolio implementation. |
+| Constraints | I specified a read-only review: do not edit files, commit changes, review outside `tsis-01/`, or invent test results. I clarified the static-site threat model: no login, backend, contact form or visitor-profile collection is expected; local HTTP does not prove production HTTPS; deployment and real cross-browser checks must be reported as unverified when unavailable. |
+| Relevant files | I listed `site/index.html`, `site/styles.css`, `site/main.js`, `site/translation.js`, `site/package.json`, `site/README.md`, `site/AGENTS.md`, relevant requirements and test results in `report.md`, and relevant files in `evidence/`. |
 
 ### 8.2 The agentic review
 
@@ -419,6 +458,117 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
+Read and retain the following project context for the next message. Do not review or modify files yet. After reading, reply only: “Context received; ready for the review request.”
+
+PROJECT
+A one-page personal portfolio for KBTU employers and recruiters considering the student for a Flutter/mobile-development internship. The student is a third-year Information Systems student at KBTU. The site uses semantic HTML, CSS and vanilla JavaScript with Vite for a static build. It supports English, Kazakh and Russian and is intended for free static hosting on InfinityFree.
+
+REPOSITORY MAP
+The repository root contains several course projects. The review scope will be only `tsis-01/`.
+
+tsis-01/
+├── README.md                 Assignment brief and acceptance constraints
+├── report.md                 Requirements, design, test results and project report
+├── report copy.md            Old draft; not the source of truth
+├── AI_USAGE.md               AI-use disclosure
+├── ai-evidence.md            Recorded prompts and AI responses
+├── submission.yml            Submission metadata
+├── design/
+│   ├── wireframe-desktop.svg
+│   ├── wireframe-mobile.svg
+│   ├── use-cases.puml
+│   └── components.puml
+├── evidence/                 Preview, peer-test, Lighthouse and axe screenshots/reports
+├── site/
+│   ├── index.html            Shared semantic page structure
+│   ├── styles.css            Responsive styling
+│   ├── main.js               Language switching, navigation and local storage
+│   ├── translation.js        EN/KK/RU translation dictionaries
+│   ├── package.json          Vite build scripts/dependency
+│   ├── package-lock.json
+│   ├── README.md
+│   ├── AGENTS.md
+│   └── public/
+│       ├── favicon.svg
+│       ├── image.png         Student-created Spine logo
+│       ├── portrait.jpg      Student-supplied portrait
+│       └── robots.txt
+└── tests/
+    ├── check_tsis.py
+    └── validate_submission.py
+
+FUNCTIONAL REQUIREMENTS
+- FR-01: Present a concise professional introduction and verified KBTU education/major.
+- FR-02: Present the previous high school if approved by the student.
+- FR-03: Present verified interests, hobbies and extracurricular activities.
+- FR-04: Present verified achievements, completed subjects or an accurately described learning portfolio. The student reported having no achievements to list.
+- FR-05: Present projects and specific evidence of the skills used.
+- FR-06: Present future study or career plans.
+- FR-07: Provide complete Kazakh, Russian and English versions and preserve the current page/section when switching.
+- FR-08: Provide a student-approved contact method and short privacy statement.
+- FR-09: Provide clear navigation to the main sections.
+
+NON-FUNCTIONAL REQUIREMENTS
+- NFR-01 Responsiveness: no horizontal overflow from 320 px to 1440 px; content and controls remain usable.
+- NFR-02 Usability: desktop users can reach a section in one navigation action; mobile users can open the menu and select a section in at most two actions.
+- NFR-03 Accessibility: keyboard-operable controls, meaningful alt text for content images, at least 4.5:1 contrast for normal text.
+- NFR-04 Privacy: no student ID, home address, phone number, grades, identity documents or unapproved information about others.
+- NFR-05 Security: no repository secrets; public release uses HTTPS; no unnecessary visitor-data collection.
+- NFR-06 Performance: initial page and local assets total at most 2 MB; no blocking third-party script.
+- NFR-07 Maintainability: translations are stored separately from the shared page structure.
+
+ACCEPTANCE CRITERIA
+- AC-01: Introduction and verified education/major are available.
+- AC-02: Project/skills entries accurately describe the work and the skills demonstrated.
+- AC-03: Switching language preserves the section and displays the selected language.
+- AC-04: Navigation reaches the matching section and remains usable.
+- AC-05: The contact route is student-approved and does not expose a phone number or home address.
+- AC-06: At 320 px, the site works without horizontal scrolling.
+
+PROJECT CONSTRAINTS AND KNOWN DESIGN CHOICES
+- This is a public static portfolio. There is intentionally no login, backend, contact form or visitor profile collection.
+- The contact method is a `mailto:` link to the student-approved professional email. Do not repeat the address in the review unless necessary.
+- The only intended browser storage is the visitor's selected language.
+- The portrait and Spine logo were supplied/created by the student for this site.
+- Do not treat absence of a form or authentication as a defect; assess whether the static portfolio's actual threat model is handled.
+- Do not treat local HTTP as a production deployment. Deployment to InfinityFree and public HTTPS checks are separate launch work.
+- Current evidence records an axe-core 4.13.0 scan with 0 issues, a Lighthouse re-run with 100 in all four categories, and a successful Vite production build. Verify these claims against the evidence and report; do not assume they prove more than they do.
+- An earlier Lighthouse run found contrast and accessible-name issues, which were corrected, and reported image-optimization opportunities. Check the current code and evidence to determine what remains.
+- The student is learning the project and must be able to explain every recommendation at the defence.
+Now perform a READ-ONLY review of the current TSIS-01 portfolio implementation using the project context and requirements from my previous message.
+
+Do not edit files, commit changes or invent test results. Verify findings against the actual source and evidence files. Review only `tsis-01/`.
+
+Inspect at least:
+- `site/index.html`
+- `site/styles.css`
+- `site/main.js`
+- `site/translation.js`
+- `site/package.json`
+- `site/README.md`
+- `site/AGENTS.md`
+- the relevant requirements and test results in `report.md`
+- relevant files in `evidence/`
+
+Review the implementation against:
+1. Functional requirements FR-01–FR-09 and acceptance criteria AC-01–AC-06.
+2. Security and privacy for a static public portfolio.
+3. Accessibility, keyboard use, language metadata, alt text and contrast.
+4. Responsive behavior and maintainability.
+5. Accuracy of project claims and consistency between source, tests and report.
+
+OUTPUT FORMAT
+1. Short overall assessment.
+2. Findings ordered by severity. For each finding include:
+   - severity: Critical / High / Medium / Low;
+   - exact file and line(s);
+   - requirement or criterion affected;
+   - what is wrong and how you verified it;
+   - a concrete, proportionate recommendation.
+3. If a category has no verified issue, say “No finding” for that category.
+4. Separate verified defects from items that could not be checked, such as production HTTPS or real cross-browser behavior.
+5. End with 3–6 specific suggestions the student could consider. Do not implement them.
+6. Do not make up findings to reach a count. If there are fewer than five suggestions, say so.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -427,11 +577,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Preserve the footer section when switching language while the visitor is at the page bottom. | accepted | The language switch should keep a visitor in the same section, including the privacy footer. | `site/main.js`: `currentSectionId()` includes the footer and detects page-bottom position; student manually switched language at the footer and confirmed it stayed in view. Screenshots: `evidence/language-footer-kk-20261211.png` and `evidence/language-footer-ru-20261211.png`; AC-03. |
+| 2 | Describe Spine's input validation as client-side cross-field checks, not as a feature of restful-api.dev. | accepted | The API stores shelf records; the page and count consistency rules are app-side validation. This avoids attributing validation to the service. | `site/index.html` and `site/translation.js`: updated feature text in EN/KK/RU; user-provided Spine feature description and §5.1 prompt. Student checked KK/RU; screenshots: `evidence/review-translations-spine-kk-20261211.png`, `review-translations-spine-ru-20261211.png`. |
+| 3 | Translate the hardcoded “HTTP + fake implementations” skill item. | accepted | One English-only item made the Kazakh and Russian versions incomplete and bypassed the shared translation dictionaries. | `site/index.html` uses `data-i18n="skillData"`; `site/translation.js` defines EN/KK/RU text. Student checked KK/RU; screenshots: `evidence/review-translations-spine-kk-20261211.png`, `review-translations-spine-ru-20261211.png`. |
+| 4 | Make the menu button's accessible name describe its current action in each language. | corrected | The suggestion was applied: the button says “Open menu” while closed and “Close menu” while open; switching language also refreshes the label. Student reports manually checking the menu states in the browser. | `site/main.js` (`syncMenuLabel`, menu toggle, `closeMenu`, `updateLanguage`) and `site/translation.js` (`menuOpenLabel`, `menuCloseLabel` in all three languages); student confirmation recorded in T-15. |
+| 5 | Further optimize the portrait and project logo after Lighthouse reported potential image savings. | rejected | The two shipped images total 161,619 bytes, below the 2 MB page-assets limit; the latest Lighthouse screenshot reports 100 in all four categories. Keeping the supplied image quality is proportionate for this portfolio. | `site/public/portrait.jpg` (119,620 bytes) and `site/public/image.png` (41,999 bytes); `evidence/lighthouse-rerun-100-20261211.png`; NFR-06. |
 
 ---
 

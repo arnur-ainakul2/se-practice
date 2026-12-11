@@ -15,10 +15,17 @@ function text(key) {
 }
 
 function currentSectionId() {
-  const sections = [...document.querySelectorAll('main section[id]')]
+  const sections = [...document.querySelectorAll('main section[id], footer[id]')]
+  const footer = document.querySelector('footer[id]')
+  const atPageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+  if (atPageBottom && footer) return footer.id
   const headerHeight = document.querySelector('.site-header').offsetHeight
   const current = sections.filter((section) => section.getBoundingClientRect().top - headerHeight <= 24).at(-1)
   return current?.id || sections[0]?.id || 'introduction'
+}
+
+function syncMenuLabel(isOpen) {
+  menuToggle.setAttribute('aria-label', text(isOpen ? 'menuCloseLabel' : 'menuOpenLabel'))
 }
 
 function updateLanguage(language, shouldRestoreSection = true) {
@@ -35,6 +42,7 @@ function updateLanguage(language, shouldRestoreSection = true) {
   document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
     element.setAttribute('aria-label', text(element.dataset.i18nAriaLabel))
   })
+  syncMenuLabel(menuToggle.getAttribute('aria-expanded') === 'true')
   document.querySelectorAll('[data-i18n-title]').forEach((element) => {
     element.setAttribute('title', text(element.dataset.i18nTitle))
   })
@@ -53,6 +61,7 @@ function updateLanguage(language, shouldRestoreSection = true) {
 function closeMenu() {
   siteNav.classList.remove('is-open')
   menuToggle.setAttribute('aria-expanded', 'false')
+  syncMenuLabel(false)
 }
 
 document.querySelectorAll('[data-lang]').forEach((button) => {
@@ -62,6 +71,7 @@ document.querySelectorAll('[data-lang]').forEach((button) => {
 menuToggle.addEventListener('click', () => {
   const isOpen = siteNav.classList.toggle('is-open')
   menuToggle.setAttribute('aria-expanded', String(isOpen))
+  syncMenuLabel(isOpen)
 })
 
 document.querySelectorAll('.site-nav a').forEach((link) => link.addEventListener('click', closeMenu))

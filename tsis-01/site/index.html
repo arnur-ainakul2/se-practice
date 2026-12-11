@@ -5,14 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Portfolio of an Information Systems student at KBTU learning Flutter and mobile development." />
     <title>Information Systems student · Flutter / mobile development</title>
-    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
   </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="#introduction" aria-label="Information Systems student — home">
+        <a class="brand" href="#introduction">
           <span class="brand-mark" aria-hidden="true">IS</span>
           <span class="brand-copy">
             <strong data-i18n="brandRole">Information Systems student</strong>
@@ -54,8 +53,7 @@
             <a class="button button-dark" href="#contact" data-i18n="contactButton">Contact</a>
           </div>
           <figure class="portrait-slot">
-            <div class="portrait-frame" aria-hidden="true"><span></span></div>
-            <figcaption data-i18n="portraitPlaceholder">Portrait placeholder</figcaption>
+            <img src="/portrait.jpg" alt="Portrait of a KBTU Information Systems student" data-i18n-alt="portraitAlt" />
           </figure>
         </div>
       </section>
@@ -82,7 +80,7 @@
             <li>Flutter / Dart</li>
             <li>provider + ChangeNotifier</li>
             <li data-i18n="skillRepositories">Repository interfaces</li>
-            <li>HTTP + fake implementations</li>
+            <li data-i18n="skillData">HTTP + fake implementations</li>
             <li data-i18n="skillTesting">Testing and layer checks</li>
           </ul>
         </section>
@@ -114,7 +112,7 @@
                     <li data-i18n="featureDetails">Book details enriched from works/{key}.json</li>
                     <li data-i18n="featureShelf">Personal shelf create, edit and delete with reading statuses, pages, ratings and notes</li>
                     <li data-i18n="featureStats">Reading statistics and a ShelfRow model for progress and pages remaining</li>
-                    <li data-i18n="featureValidation">Input validation using restful-api.dev</li>
+                    <li data-i18n="featureValidation">Client-side cross-field validation for reading progress and page counts</li>
                   </ul>
                 </div>
                 <div>
@@ -178,9 +176,8 @@
           <div>
             <p class="section-number">06</p>
             <h2 id="contact-title" data-i18n="contactTitle">Contact</h2>
-            <p class="contact-lead" data-i18n="contactLead">My professional email will be added later.</p>
           </div>
-          <p class="contact-note" data-i18n="contactNote">No contact form is published until a professional address is ready.</p>
+          <a class="button button-dark contact-email" href="mailto:arnur_word@mail.ru">arnur_word@mail.ru</a>
         </div>
       </section>
     </main>

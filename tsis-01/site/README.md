@@ -10,7 +10,7 @@ A small, static, multilingual portfolio for an Information Systems student learn
 - Language selection remembered in the browser
 - Accessible keyboard navigation and reduced-motion support
 - Spine project section using the supplied logo
-- Neutral portrait placeholder for a future replacement
+- Student portrait in the introduction section
 
 ## Run locally
 
@@ -37,5 +37,4 @@ No database, account system, visitor profile collection or contact form is requi
 - Edit visible translations in `translation.js`.
 - Edit the page structure in `index.html`.
 - Edit responsive presentation in `styles.css`.
-- Replace the portrait placeholder only when a real portrait is available.
-- Add a professional email only when the address is ready to publish.
+- The contact section links to the student's confirmed professional email.

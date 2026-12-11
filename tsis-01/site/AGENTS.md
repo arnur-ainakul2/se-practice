@@ -22,6 +22,8 @@ Do not add a database, authentication, contact form, external fonts, paid servic
 - Use only confirmed personal facts from the project brief.
 - Do not invent a public name, email, achievements, credentials, metrics or professional history.
 - Keep the supplied Spine image in the Spine section only.
+- Keep the student's supplied portrait in the introduction section with localized alt text.
+- Keep the confirmed professional email link in the contact section.
 - Respect `prefers-reduced-motion`.
 
 ## Acceptance criteria

@@ -5,7 +5,7 @@
 - Single-page multilingual personal portfolio (HTML/CSS/vanilla JS) showcasing Flutter/mobile development skills for employers and recruiters seeking an intern.
 - Section order fixed: Introduction, Education, Skills, Spine project, Interests, Career goals, Contact, Privacy.
 - Built for static hosting (e.g. InfinityFree); no build step beyond a simple Vite static setup used in the Bolt environment.
-- No real backend, no contact form; professional email to be added later.
+- No real backend or contact form; professional email is `arnur_word@mail.ru`.
 
 ## Brand personality & voice
 
@@ -17,7 +17,7 @@
 - Desktop: header with navigation + language controls; mobile: compact menu, vertically stacked sections; no horizontal scrolling.
 - Smooth anchor scrolling that respects `prefers-reduced-motion`.
 - Accessible semantic markup, keyboard-operable nav, readable contrast, meaningful alt text.
-- Neutral photo placeholder for portrait; Spine logo used only in the Spine project section.
+- Use the student-supplied portrait in the introduction section; Spine logo is used only in the Spine project section.
 - Keep source small and maintainable.
 
 ## Decisions, constraints & rationale
@@ -35,6 +35,6 @@
 
 ## Open questions & assumptions
 
-- User's public name, portrait photo, and professional email are pending — placeholders retained.
+- The student supplied a portrait for the portfolio; the professional email is `arnur_word@mail.ru`.
 - Whether the Spine logo attachment was included (assistant treated it as provided and used it in the project section only).
 - Deployment target details beyond static hosting (InfinityFree mentioned) not yet confirmed.
