@@ -108,7 +108,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP1 Requirements | 2026-12-11 | 0e9eb2e | Asked whether user goals meant the student's goals or visitors' goals; clarified that they mean the visitors' goals. | Added §2 requirements and §3 content inventory, privacy classification, risk assessment and contact plan. |
 | CP2 Design | 2026-12-11 | d92ea37 | Confirmed the student created the Spine logo and approved its use. | Added the sitemap, desktop and mobile wireframes, editable use-case and component diagrams, architecture and multilingual plan, design trade-offs, and component/licence inventory. |
 | CP3 Prototype | 2026-12-11 | c627da2 | The exact initial Bolt prompt was already recorded in §5.1. | Committed the first usable Bolt output unchanged in `site/`; recorded its commit hash and preserved the initial prompt. |
-| CP4 Quality | | | | |
+| CP4 Quality | 2026-12-11 | 9d5ebd8 | Reviewed translation, menu and footer behavior after the agentic review. | Updated the three-language copy and accessible menu label, recorded 15 tests and the review decisions, added current build/audit results and evidence screenshots. |
 | CP5 Launch | | | | |
 ---
 
