@@ -18,7 +18,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Exact model (with its version, or `not displayed`) | Bolt.new: not displayed; Codex: GPT-6 (version not displayed). |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | HTML, CSS and vanilla JavaScript, with Vite as the static build tool. |
 | Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | English, Kazakh and Russian; English is the first-visit default. |
-| Hosting (InfinityFree, the subdomain) | InfinityFree free subdomain; subdomain not selected yet. |
+| Hosting (InfinityFree, the subdomain) | InfinityFree free subdomain: `arnur-portfolio.freedev.app`, served over HTTPS. |
 ---
 
 ## 2. Task 1 — requirements baseline and Agile plan
@@ -109,7 +109,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-11 | d92ea37 | Confirmed the student created the Spine logo and approved its use. | Added the sitemap, desktop and mobile wireframes, editable use-case and component diagrams, architecture and multilingual plan, design trade-offs, and component/licence inventory. |
 | CP3 Prototype | 2026-12-11 | c627da2 | The exact initial Bolt prompt was already recorded in §5.1. | Committed the first usable Bolt output unchanged in `site/`; recorded its commit hash and preserved the initial prompt. |
 | CP4 Quality | 2026-12-11 | 9d5ebd8 | Reviewed translation, menu and footer behavior after the agentic review. | Updated the three-language copy and accessible menu label, recorded 15 tests and the review decisions, added current build/audit results and evidence screenshots. |
-| CP5 Launch | | | | |
+| CP5 Launch | 2026-12-11 | Pending — final CP5 commit not created yet | Confirmed the public HTTPS site, checked all three languages, navigation, assets and mobile fit; captured launch evidence. | Recorded the public URL, hosted check results, launch screenshots and the 600-word reflection. Final commit and release tag remain to be completed. |
 ---
 
 
@@ -330,9 +330,9 @@ first four each at least once. Use the columns of your three languages.
 | | |
 | --- | --- |
 | How I reviewed the translations (and which tools assisted) | I read the three dictionaries in `translation.js`. The previous source audit confirmed EN, KK and RU had the same 73 keys. The §8 review corrections added translated strings, so that count must be rerun before it is reported as current. I also checked terminology consistency (for example, “Education” = Білім / Образование and “Contact” = Байланыс / Контакты) and confirmed that metadata is translated. Some technical terms are intentionally kept in English in Kazakh text (debounce, snapshot, fake-data, backend). |
-| How the switch keeps the visitor on the same page | This is a one-page site. The EN / KK / RU buttons are in the sticky header and remain available while scrolling. `main.js` records the current section, including the privacy footer at page bottom, replaces all `data-i18n` text without reloading, and scrolls back to that section with `scrollIntoView`. The selected language is saved in `localStorage` (`portfolio-language`) and restored on the next visit. The footer correction is implemented but needs a repeat test. |
+| How the switch keeps the visitor on the same page | This is a one-page site. The EN / KK / RU buttons are in the sticky header and remain available while scrolling. `main.js` records the current section, including the privacy footer at page bottom, replaces all `data-i18n` text without reloading, and scrolls back to that section with `scrollIntoView`. The selected language is saved in `localStorage` (`portfolio-language`) and restored on the next visit. The student confirmed that switching languages at the footer keeps the footer in view; local screenshots are in `evidence/language-footer-kk-20261211.png` and `evidence/language-footer-ru-20261211.png`. |
 | `lang` attribute per language | The static HTML starts with `<html lang="en">`. `updateLanguage()` sets `document.documentElement.lang` to `kk`, `ru` or `en` whenever the visitor switches languages. |
-| UTF-8 and Kazakh letters checked on the deployed site | On 2026-12-11, the student visually checked Russian and Kazakh text in Bolt's site preview; both rendered correctly. `<meta charset="UTF-8" />` is in `index.html`. The natural Kazakh copy contains ә, ғ, қ, ң, ө, ұ, ү and і; `һ` is not used in the current page text. After uploading `dist` to InfinityFree, repeat the language and encoding check there, including the sample `ә ғ қ ң ө ұ ү һ і`, and record the public URL. |
+| UTF-8 and Kazakh letters checked on the deployed site | On 2026-12-11, the student checked Russian and Kazakh text on the published site and confirmed that it renders correctly. `<meta charset="UTF-8" />` is in `index.html`. The natural Kazakh copy contains ә, ғ, қ, ң, ө, ұ, ү and і; һ is not used in the current page text. |
 
 ---
 
@@ -344,12 +344,12 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | US-01 | T-10 | PASS — the introduction and education content are present in the page. |
-| AC-02 | US-02 | T-10 | PASS — the skills and Spine project sections describe the supplied project and demonstrated technologies. |
-| AC-03 | US-03 | T-02, T-03 | PASS — language keys match; the student confirmed RU and KK text changes in the preview. |
-| AC-04 | US-04 | T-01 | PASS — every in-page navigation link points to an existing section ID. |
-| AC-05 | US-05 | T-05 | PASS — the approved email is displayed and uses a `mailto:` target. |
-| AC-06 | US-06 | T-04 | PASS in the student's narrow-screen preview check: they report no horizontal overflow. |
+| AC-01 | US-01 | T-10 | PASS |
+| AC-02 | US-02 | T-10 | PASS |
+| AC-03 | US-03 | T-02, T-03, T-12 | PASS |
+| AC-04 | US-04 | T-01, T-12 | PASS |
+| AC-05 | US-05 | T-05 | PASS |
+| AC-06 | US-06 | T-04, T-12 | PASS |
 
 ### 7.2 Executed tests
 
@@ -370,7 +370,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-09 | error handling | Check image sources and alternatives; inspect for forms. | Existing images load; broken-image text remains meaningful; failed-form path is absent when no form exists. | Both local images exist and have alt text; there is no form. A broken-image scenario was not simulated. | PASS | Node source audit, local workspace |
 | T-10 | content / acceptance | Inspect introduction, education, skills and Spine sections. | Required supplied facts and project evidence are present without invented awards. | Sections and student-provided facts are present; no achievements are claimed. | PASS | Source review and `evidence/preview-education-en.png`, `preview-spine-kk.png`, `preview-spine-ru.png` |
 | T-11 | security | Scan source for credential patterns and inspect storage/contact behavior. | No secrets; only selected language stored; no visitor form or authentication. | Source scan found no passwords, tokens, API keys or private identifiers; `localStorage` stores language only; no form or authentication exists. | PASS | Node/rg source audit, local workspace |
-| T-12 | deployed-site checks | Open public HTTPS URL and check page/assets. | Public HTTPS page and assets load. | No public InfinityFree URL or deployment is available yet. | FAIL — not deployed | Not run; no public URL |
+| T-12 | deployed-site checks | Open the public HTTPS URL; switch languages; follow navigation; inspect assets and a phone-width layout. | The hosted page, language versions, navigation, assets and mobile layout work. | The student confirmed all checks. English, Kazakh and Russian screenshots, a Spine-section screenshot and a phone-width screenshot are saved. | PASS — student-confirmed | `evidence/launch-desktop.png`, `evidence/launch-mobile.png`, `evidence/lang-en.png`, `evidence/lang-kk.png`, `evidence/lang-ru.png`; student confirmation, 2026-12-11 |
 | T-13 | production build | Run `npm run build` after the review corrections. | Vite creates production files without errors. | Build completed; 5 modules transformed; `dist/index.html` 10.93 kB, CSS 11.24 kB, JS 14.49 kB (gzip: 3.05 kB, 3.16 kB and 6.40 kB respectively). | PASS | Vite 5.4.21, local workspace, 2026-12-11 |
 | T-14 | responsive layout / usability | A third-year Information Systems classmate reviewed the mobile header and the updated monogram. | The `IS` monogram is legible, centered and balanced with the header text. | Initial feedback found it too small. Increased its font size from `.7rem` to `1.05rem`, set `line-height: 1`, and reduced letter spacing to `.02em`. The student and classmate reviewed the updated mobile screenshot and confirmed it now looks balanced. | PASS after correction | Initial and follow-up screenshots: `evidence/peer-header-feedback.png`, `evidence/peer-header-feedback-fixed.png` |
 | T-15 | review corrections / language switching / accessibility | After the code review fixes, switch language at the footer, inspect the translated Spine skills/features, and open/close the mobile menu. | The footer stays in view; translated copy is present; the menu's accessible label matches its open state. | Student reports all four corrections work in the local browser. The KK and RU footer remain visible in the supplied screenshots; KK and RU Spine screenshots show the translated skill and corrected validation description. The menu label/state check was manually confirmed by the student; no separate menu screenshot was supplied. | PASS — student-confirmed | `evidence/language-footer-kk-20261211.png`, `language-footer-ru-20261211.png`, `review-translations-spine-kk-20261211.png`, `review-translations-spine-ru-20261211.png`; student confirmation in chat, 2026-12-11 |
@@ -591,24 +591,24 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
+| Public URL (https://…) | `https://arnur-portfolio.freedev.app` |
+| Final commit | `9d5ebd8` — site source used for the deployed build; `e4034f4` only records the CP4 hash in this report. |
 | Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Launch date | 2026-12-11 |
+| Hosting limitations | Free InfinityFree hosting and subdomain; provider-specific limits have not been evaluated. |
+| Known limitations | The portfolio has no form. The student reports that all public navigation paths, language versions, assets and the mobile layout work; screenshots are saved for each language, the Spine section and a mobile view. There is no separate screenshot for every navigation path. The final CP5 commit and release tag are still pending. |
 
 ### 9.2 Checks on the deployed site
 
-**Result:** `PASS` or `FAIL`, on the public URL.
+**Result:** PASS — the student reports completing the hosted checks at `https://arnur-portfolio.freedev.app` on 2026-12-11. The English screenshot shows the public URL in Chrome; additional screenshots show the Russian and Kazakh home pages, the Russian Spine section and the Russian mobile layout. The checks were performed by the student; they were not independently repeated by the assistant.
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | Student confirmed EN, KK and RU on the public site. Screenshots: `evidence/lang-en.png`, `evidence/lang-kk.png`, `evidence/lang-ru.png`. |
+| Every navigation path | PASS | Student confirmed each navigation path works on the hosted page; no separate screenshot for each anchor was supplied. |
+| Every asset | PASS | Student confirmed all assets load. The desktop screenshots show the portrait; `evidence/deployment-spine-ru-20261211.png` shows the Spine logo and project section. |
+| Every form | PASS | Checked: the site has no form; contact uses a `mailto:` link, so there are no form submissions to test. |
+| Mobile | PASS | Student confirmed the content fits on a phone-width layout. Screenshot: `evidence/launch-mobile.png`. |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -616,7 +616,8 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L4 | CP5 needs a final commit hash. The student asked not to commit yet, so the checkpoint remains incomplete until they are ready to commit. |
+| L14 | The release tag `tsis-01-release` must be created after the final CP5 commit; it is not created yet. |
 
 ---
 
@@ -630,3 +631,15 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+The site is for employers and recruiters looking for an intern or entry-level candidate in Flutter and mobile development. They need to quickly see who I am, where I study, what I can do and what evidence I have, and then contact me safely. So the site contains only verified facts and a professional email, with no phone number, address or other private data.
+
+I started by writing the requirements, the content inventory and wireframes for desktop and mobile. The result was a one-page structure: introduction, education (KBTU, Information Systems, year 3, school No. 125), skills, the Spine project, interests, career goals and contact. The site has three languages: English by default, plus Kazakh and Russian. After Bolt's first output, I added the confirmed email, my portrait and the Spine logo. I removed placeholders and the default Bolt preview image links, fixed translations and corrected the menu button label. Bolt's first output is preserved in its own commit.
+
+I chose one page because it lets an employer go from “is this candidate a fit?” to “how do I contact them?” in a single scroll, which also feels natural on a phone. Anchor navigation gives quick jumps to any section. I moved the text into separate dictionaries so I can change a translation without duplicating the page structure. The site is static because I don't need a server, database or form, and free InfinityFree hosting supports that. Instead of a contact form there is only an email link, so I collect no visitor data. The browser stores only the selected language.
+
+I tested the site myself. I switched between Russian and Kazakh, including at the footer, and confirmed the page stays in place. I opened and closed the mobile menu and checked a narrow screen for horizontal scrolling, and there was none. Scripts checked the links and translation keys: all three languages have 75 keys, and all 9 internal links point to existing sections. The Vite build passes without errors. Lighthouse first found problems with contrast, a link's accessible name and the favicon. After the fixes it showed 100 in all four categories, and axe-core found no issues. A classmate noticed that the `IS` monogram in the header was too small, so I increased the font size to `1.05rem` and adjusted its alignment and letter spacing, and then we both approved it. The code review also found other flaws: an untranslated line about HTTP and fake implementations, an imprecise description of validation, and a position shift when switching language at the footer. I fixed all of them.
+
+I used Bolt to generate the first version from my detailed prompt, and Codex for the agentic code review. The decisions were mine. I supplied the facts about myself and Spine, and I told the tools not to add achievements or metrics I don't have. I didn't accept the review's suggestions blindly: I accepted four (one after a correction) and rejected further image optimization, because the images weigh about 160 KB, far below the 2 MB limit. I confirmed the browser checks myself, and the report states what was not verified.
+
+I still need to create the release tag. I haven't yet evaluated the free hosting's limits. Testing was done only in Chrome, with no cross-browser testing, and I never opened the email link in a mail client. Next, I would check the site in Safari and Firefox, run the public URL through the W3C validator, and add a link to GitHub or a résumé. Once I have real achievements, certificates or a public Spine demo, I will add them to the portfolio.

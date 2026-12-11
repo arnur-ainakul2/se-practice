@@ -104,7 +104,7 @@ The first build gave me a usable starting point and followed the one-page, multi
 ### Prompt
 
 ```text
-одна страница с разделами будто бы современне
+предложил порядок разделов: вступление → образование → навыки и обучение → проект Spine → интересы → карьерные цели → контакт → краткая политика приватности. нормально
 ```
 
 ### Response
@@ -133,6 +133,15 @@ I chose a single page because a recruiter can scan the portfolio in order or jum
 ### Prompt
 
 ```text
+## 10. Task 6 — testing, security and quality → `report.md` §7
+
+1. A traceability table (§7.1, slide 28): every acceptance criterion of §2.3 → the test(s) → the result.
+2. Execute at least 12 tests (§7.2), covering all nine: navigation, language switching, responsive layout, links, forms, accessibility, browser compatibility, error handling, deployed-site checks. PASS or FAIL, as observed.
+3. Automated checks where suitable (§7.3): Lighthouse, the W3C validator, axe, a link checker. Paste what they reported.
+4. Manual user testing with at least one other person (§7.4, slide 29): what they tried, what they found, what you corrected. Name their role ("a classmate"), not their name.
+5. Security and dependability (§7.5): HTTPS, input validation, secret handling, authentication (or `none`), graceful failure (a broken image, a failed form), backup of the source files.
+
+Follow-up prompt:
 а что за тесты были
 ```
 
@@ -195,7 +204,7 @@ The screenshot made the layout problem concrete. I checked the updated screensho
 ### Prompt
 
 ```text
-может заглушка пускай стоит я же полюбому вставлю фото
+4. Clean up (§5.2, slide 25): inspect the generated files and dependencies; remove unused code, placeholder text such as “Lorem ipsum” or “John Doe”, fabricated claims, exposed secrets and unnecessary packages. Say what you found and removed.
 ```
 
 ### Response
