@@ -109,7 +109,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-11 | d92ea37 | Confirmed the student created the Spine logo and approved its use. | Added the sitemap, desktop and mobile wireframes, editable use-case and component diagrams, architecture and multilingual plan, design trade-offs, and component/licence inventory. |
 | CP3 Prototype | 2026-12-11 | c627da2 | The exact initial Bolt prompt was already recorded in §5.1. | Committed the first usable Bolt output unchanged in `site/`; recorded its commit hash and preserved the initial prompt. |
 | CP4 Quality | 2026-12-11 | 9d5ebd8 | Reviewed translation, menu and footer behavior after the agentic review. | Updated the three-language copy and accessible menu label, recorded 15 tests and the review decisions, added current build/audit results and evidence screenshots. |
-| CP5 Launch | 2026-12-11 | Pending — final CP5 commit not created yet | Confirmed the public HTTPS site, checked all three languages, navigation, assets and mobile fit; captured launch evidence. | Recorded the public URL, hosted check results, launch screenshots and the 600-word reflection. Final commit and release tag remain to be completed. |
+| CP5 Launch | 2026-12-11 | 217417e | Confirmed the public HTTPS site, checked all three languages, navigation, assets and mobile fit; captured launch evidence. | Recorded the public URL, hosted check results, launch screenshots and the 600-word reflection in the CP5 launch commit. |
 ---
 
 
@@ -592,11 +592,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | `https://arnur-portfolio.freedev.app` |
-| Final commit | `9d5ebd8` — site source used for the deployed build; `e4034f4` only records the CP4 hash in this report. |
+| Final commit | `217417e` — CP5 launch report and evidence commit; the deployed site source is `9d5ebd8`. |
 | Release tag | |
 | Launch date | 2026-12-11 |
 | Hosting limitations | Free InfinityFree hosting and subdomain; provider-specific limits have not been evaluated. |
-| Known limitations | The portfolio has no form. The student reports that all public navigation paths, language versions, assets and the mobile layout work; screenshots are saved for each language, the Spine section and a mobile view. There is no separate screenshot for every navigation path. The final CP5 commit and release tag are still pending. |
+| Known limitations | The portfolio has no form. The student reports that all public navigation paths, language versions, assets and the mobile layout work; screenshots are saved for each language, the Spine section and a mobile view. There is no separate screenshot for every navigation path. The release tag is still pending. |
 
 ### 9.2 Checks on the deployed site
 
@@ -616,7 +616,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L4 | CP5 needs a final commit hash. The student asked not to commit yet, so the checkpoint remains incomplete until they are ready to commit. |
 | L14 | The release tag `tsis-01-release` must be created after the final CP5 commit; it is not created yet. |
 
 ---
