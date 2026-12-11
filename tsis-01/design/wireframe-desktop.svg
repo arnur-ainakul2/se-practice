@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1280" viewBox="0 0 1280 1280" role="img" aria-labelledby="title desc">
+  <title id="title">Desktop low-fidelity portfolio wireframe</title>
+  <desc id="desc">One-page portfolio with section navigation and language controls, introduction and photo, education, skills, Spine project, interests, career goals, contact and privacy note.</desc>
+  <style>
+    text { font: 15px Arial, sans-serif; fill: #17231e; }
+    .page { fill: #f7f8f5; stroke: #53675c; stroke-width: 2; }
+    .box { fill: #fff; stroke: #53675c; stroke-width: 2; }
+    .accent { fill: #e7eee9; stroke: #53675c; stroke-width: 2; }
+    .label { font-weight: bold; font-size: 18px; }
+    .small { font-size: 13px; }
+    .title { font-weight: bold; font-size: 28px; }
+  </style>
+  <rect x="12" y="12" width="1256" height="1256" rx="18" class="page"/>
+  <text x="42" y="48" class="small">DESKTOP WIREFRAME · 1280 px · LOW FIDELITY</text>
+  <rect x="42" y="68" width="1196" height="82" rx="10" class="box"/>
+  <text x="62" y="101" class="label">Name / Information Systems</text>
+  <text x="430" y="117" class="small">About · Education · Skills · Spine · Interests · Goals · Contact</text>
+  <rect x="1088" y="87" width="128" height="45" rx="7" class="accent"/>
+  <text x="1104" y="115" class="small">EN · KK · RU</text>
+
+  <rect x="42" y="174" width="1196" height="205" rx="12" class="accent"/>
+  <text x="72" y="211" class="small">INTRODUCTION</text>
+  <text x="72" y="259" class="title">Flutter / Mobile Development</text>
+  <text x="72" y="292" class="small">Information Systems student · KBTU · Year 3</text>
+  <text x="72" y="322" class="small">Building Spine as a solo project</text>
+  <rect x="72" y="337" width="138" height="32" rx="7" class="box"/>
+  <text x="92" y="359" class="small">Contact</text>
+  <rect x="1010" y="192" width="190" height="165" rx="10" class="box"/>
+  <text x="1050" y="270" class="small">Photo slot</text>
+
+  <rect x="42" y="403" width="574" height="136" rx="10" class="box"/>
+  <text x="66" y="437" class="label">EDUCATION</text>
+  <text x="66" y="471" class="small">KBTU · Information Systems · Year 3</text>
+  <text x="66" y="502" class="small">125 ENT SCHOOL</text>
+  <rect x="638" y="403" width="600" height="136" rx="10" class="box"/>
+  <text x="662" y="437" class="label">SKILLS AND LEARNING</text>
+  <text x="662" y="471" class="small">Flutter / Dart · provider + ChangeNotifier</text>
+  <text x="662" y="502" class="small">Repositories · HTTP / fake sources · tests</text>
+
+  <rect x="42" y="565" width="1196" height="300" rx="10" class="box"/>
+  <text x="66" y="601" class="label">PROJECT · SPINE — PERSONAL READING SHELF</text>
+  <rect x="66" y="621" width="178" height="206" rx="9" class="accent"/>
+  <text x="105" y="714" class="small">Spine logo</text>
+  <text x="278" y="640" class="small">v1.0.0 · Solo Flutter app · real APIs</text>
+  <text x="278" y="674" class="small">Explore / book detail · shelf CRUD and validation</text>
+  <text x="278" y="708" class="small">ShelfRow join · reading stats · auth gate</text>
+  <text x="278" y="742" class="small">Cached snapshots · fake mode</text>
+  <text x="278" y="776" class="small">provider + ChangeNotifier · repository interfaces</text>
+  <text x="278" y="810" class="small">62 offline tests* · *verify evidence before publication</text>
+  <rect x="278" y="824" width="160" height="32" rx="7" class="accent"/>
+  <text x="298" y="846" class="small">Project details</text>
+
+  <rect x="42" y="891" width="574" height="124" rx="10" class="box"/>
+  <text x="66" y="925" class="label">INTERESTS</text>
+  <text x="66" y="959" class="small">Sports · nature · learning · chess · music</text>
+  <rect x="638" y="891" width="600" height="124" rx="10" class="box"/>
+  <text x="662" y="925" class="label">CAREER GOALS</text>
+  <text x="662" y="959" class="small">Flutter internship · master's study</text>
+
+  <rect x="42" y="1041" width="1196" height="178" rx="10" class="accent"/>
+  <text x="66" y="1077" class="label">CONTACT</text>
+  <text x="66" y="1109" class="small">Professional email link · address to be confirmed</text>
+  <text x="66" y="1148" class="label">PRIVACY</text>
+  <text x="66" y="1180" class="small">No phone, home address or visitor-data collection</text>
+  <text x="42" y="1245" class="small">Footer · privacy statement in the selected language</text>
+</svg>
